@@ -1,0 +1,8 @@
+{
+  "appId": "it.dendo.coloramappe",
+  "appName": "Dendo colora mappe",
+  "webDir": "www",
+  "plugins": {
+    "CapacitorUpdater": { "autoUpdate": false, "statsUrl": "", "channelUrl": "", "updateUrl": "", "appReadyTimeout": 20000, "resetWhenUpdate": true }
+  }
+}

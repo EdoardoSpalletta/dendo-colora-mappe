@@ -1,0 +1,55 @@
+// Regole della partita online, senza dipendenze da Supabase (così si prova con node --test).
+import { calcola, scegli } from './punti.js';
+
+export class Errore extends Error {}
+const no = c => { throw new Errore(c); };
+const LIMITI = { partiteOra: 60, tratti: 400, numeri: 24000 };
+const UUID = /^[0-9a-f-]{36}$/i;
+
+export function controllaTurno(t) {
+  if (!t || !Array.isArray(t.tratti) || !t.tratti.length || t.tratti.length > LIMITI.tratti) no('tratti_non_validi');
+  if (!/^#[0-9a-f]{6}$/i.test(t.colore ?? '')) no('colore_non_valido');
+  let n = 0;
+  const tratti = t.tratti.map(s => {
+    if (!s || !['b', 'l', 'e'].includes(s.t) || !Array.isArray(s.p) || s.p.length < 2 || s.p.length % 2) no('tratti_non_validi');
+    if ((n += s.p.length) > LIMITI.numeri) no('disegno_troppo_grande');
+    for (let i = 0; i < s.p.length; i++) if (!Number.isFinite(s.p[i]) || Math.abs(s.p[i]) > 400) no('tratti_non_validi');
+    const r = s.t === 'l' ? 0 : s.r;
+    if (!Number.isFinite(r) || r < 0 || r > 60) no('tratti_non_validi');
+    return { t: s.t, r, p: s.p };
+  });
+  return { tratti, colore: t.colore.toLowerCase(), aiuto: t.aiuto === true };
+}
+
+// Tipi: E Europa, M Mondo, G sfida del giorno (1444); OE e OM con i paesi di oggi
+const elenco = (mappa, tipo) => tipo[0] === 'O' ? mappa.oggi : mappa.paesi;
+const fuori = p => ({ id: p.id, tipo: p.tipo, paesi: p.paesi, fatti: p.fatti, turni: p.turni, punti: p.punti });
+
+export async function gestisci(corpo, utente, db, mappa) {
+  if (corpo?.azione === 'inizia') {
+    const { tipo } = corpo;
+    if (!['E', 'M', 'G', 'OE', 'OM'].includes(tipo)) no('tipo_non_valido');
+    if (tipo === 'G') {
+      const giorno = await db.oggi(), gia = await db.partitaDelGiorno(utente, giorno);
+      if (gia) return gia.fine ? no('gia_giocata') : fuori(gia); // si riprende da dove si era
+      const paesi = await db.sfida(giorno, scegli(mappa.paesi, 'M'));
+      return fuori(await db.nuova({ utente, tipo, giorno, paesi }));
+    }
+    if (await db.partiteUltimaOra(utente) >= LIMITI.partiteOra) no('troppe_partite');
+    return fuori(await db.nuova({ utente, tipo, paesi: scegli(elenco(mappa, tipo), tipo.at(-1)) }));
+  }
+  if (corpo?.azione === 'turno') {
+    if (!UUID.test(corpo.id ?? '')) no('partita_non_trovata');
+    const p = await db.trova(corpo.id, utente) ?? no('partita_non_trovata');
+    if (p.fine || corpo.n !== p.fatti) no('turno_non_valido');
+    const t = controllaTurno(corpo), i = p.paesi[p.fatti];
+    const e = calcola(mappa.land, elenco(mappa, p.tipo)[i], t.tratti, t.colore, t.aiuto, p.tipo[0] === 'O');
+    const turni = [...p.turni, { i, tot: e.tot, ps: e.ps, pc: e.pc, mio: t.colore, aiuto: t.aiuto }], fatti = p.fatti + 1;
+    const dopo = { turni, fatti, punti: p.punti + e.tot, ...(fatti === 5 && { fine: new Date().toISOString() }) };
+    // "p.fatti" nella condizione: due invii insieme non contano due volte
+    if (!await db.aggiorna(p.id, p.fatti, dopo)) no('turno_non_valido');
+    return { tot: e.tot, fatti, punti: dopo.punti, finita: fatti === 5 };
+  }
+  if (corpo?.azione === 'elimina') { await db.eliminaUtente(utente); return { ok: true }; }
+  no('azione_non_valida');
+}

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Dendo colora mappe</title>
+<meta name="description" content="Colora a memoria i paesi del 1444 su una mappa senza confini.">
+<meta name="theme-color" content="#0e4a63">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icone/192.png"><link rel="apple-touch-icon" href="icone/192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<style>
+@font-face{font-family:"Jersey 15";font-weight:400 700;font-display:swap;src:url(font/jersey-15-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+@font-face{font-family:"Jersey 15";font-weight:400 700;font-display:swap;src:url(font/jersey-15-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02FF,U+1E00-1EFF}
+:root{color-scheme:light;--sea:#1c7fa0;--deep:#0e4a63;--ink:#0f2b38;--paper:#fff;--red:#e53d24;--sun:#ffd23d;--b:env(safe-area-inset-bottom,0px);--t:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--sea);color:var(--ink);font:20px/1.25 "Jersey 15",monospace;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+h1,h2{font-family:"Jersey 15",monospace;font-weight:700;line-height:1;margin:0}
+p{margin:0}
+button{font:700 20px/1.1 "Jersey 15",monospace;min-height:48px;padding:0 18px;border:3px solid var(--ink);box-shadow:inset -3px -3px #0f2b3840,inset 3px 3px #ffffff59;cursor:pointer;color:var(--ink);background:#fff;touch-action:manipulation}
+button.go{background:var(--red);color:#fff}
+button:focus-visible,input:focus-visible,#sv:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+[hidden]{display:none!important}
+button:active{box-shadow:inset 3px 3px #0f2b3859}
+img{image-rendering:pixelated;display:block;width:100%}
+#map{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="map" aria-label="Mappa del mondo senza confini"></canvas>
+
+<style>
+#zm:has(~#bar[hidden]) #gira{display:none}
+#cur{position:fixed;left:0;top:0;width:96px;pointer-events:none;z-index:2;will-change:transform}
+#home{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:calc(20px + var(--t)) 16px calc(16px + var(--b));background:linear-gradient(#0e4a63 30%,#0000 30%,#0000 71%,#0e4a63 71%);text-align:center;color:#fff}
+#home h1{font-size:clamp(46px,14vw,92px);text-wrap:balance}
+#home .hd p{margin-top:8px;max-width:34ch;margin-inline:auto}
+.menu{width:100%;max-width:460px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menu button{min-height:56px}
+.menu small{display:block;font:400 17px/1.1 "Jersey 15",monospace;margin-top:3px}
+.menu .alt{background:var(--sun)}
+.fl{display:flex;gap:8px;justify-content:center}.fl i{width:33px;height:23px;border:2px solid var(--ink);opacity:.35}.fl i.on{opacity:1;box-shadow:0 0 0 2px var(--red)}.fl svg{display:block;width:100%;height:100%}.menu #lng small{margin-top:5px}
+#msg{grid-column:1/-1;font-size:17px;min-height:18px}
+#home{padding:0;background:none;overflow-y:auto}#home .hd{width:100%;background:var(--deep);border-bottom:4px solid var(--ink);padding:calc(20px + var(--t)) 16px 16px}#hero{flex:1 0 110px;width:100%;container-type:size;overflow:hidden;display:grid;place-items:end center}#hero img{width:min(74cqw,77cqh,340px)}.menu{max-width:none;background:var(--deep);border-top:4px solid var(--ink);padding:26px max(16px,50% - 230px) calc(10px + var(--b))}
+@media(max-height:820px){.on:not([hidden])~#atl,.on:not([hidden])~#lng{min-height:50px}}.menu button{min-height:52px}
+.era{display:inline-grid;grid-template-columns:1fr 1fr;margin-top:10px;border:3px solid var(--ink)}.era button{min-height:44px;min-width:96px;border:0;background:#24485a;color:#fff}.era [aria-pressed=true]{background:var(--sun);color:var(--ink)}
+#ver{grid-column:1/-1;font-size:15px;color:#bcdbe6}#msg:empty{display:none}#msg a{color:var(--sun);font-weight:700;display:inline-block;padding:10px}
+.oggi .sc,.oggi #swb{display:none}.oggi .two{grid-template-columns:1fr}
+.pila{display:inline-grid;justify-items:center}#home p.pila{display:grid}.pila>span{grid-area:1/1}.via{visibility:hidden}.menu .pila>span,.menu small{white-space:nowrap}.menu small{overflow:hidden;text-overflow:ellipsis}.menu small.pila{display:grid;justify-content:center}.menu button{padding-inline:6px}@media(max-width:350px){.menu small{font-size:15px}}.menu button:disabled{opacity:.45;cursor:default}
+</style>
+<section id="home">
+ <div class="hd"><h1>Dendo colora mappe</h1><div class="era" role="group" aria-label="Anno"><button data-era="1444">1444</button><button data-era="oggi" id="eo2"></button></div><p>È il 1444 e qualcuno ha cancellato i confini. Ridipingili a memoria.</p></div>
+ <div id="hero"></div>
+ <div class="menu">
+  <button class="go" id="mE"><span>Europa</span><small id="rE">5 paesi</small></button>
+  <button class="go" id="mM"><span>Mondo</span><small id="rM">5 paesi</small></button>
+  <button class="go on" id="mG" hidden><span>Sfida del giorno</span><small id="rG">Uguale per tutti</small></button>
+  <button class="on" id="cl" hidden><span>Classifica</span><small id="ck">Scegli un nickname</small></button>
+  <button class="alt" id="atl"><span id="atn">Atlante</span><small id="atd">Colori e confini</small></button>
+  <button id="lng"><span class="fl"><i data-l="it"><svg viewBox="0 0 24 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M0 0h24v16H0z"/><path fill="#1f8f4a" d="M0 0h8v16H0z"/><path fill="#d02f36" d="M16 0h8v16h-8z"/></svg></i><i data-l="en"><svg viewBox="0 0 24 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#23408e" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.4" d="M0 0l24 16M24 0L0 16"/><path stroke="#d02f36" stroke-width="1.3" d="M0 0l24 16M24 0L0 16"/><path fill="#fff" d="M9 0h6v16H9zM0 5h24v6H0z"/><path fill="#d02f36" d="M10 0h4v16h-4zM0 6h24v4H0z"/></svg></i></span><small id="lnn">Italiano</small></button>
+  <p id="msg" role="status">Caricamento della mappa…</p>
+  <p id="ver"></p>
+ </div>
+</section>
+
+<style>
+#top{position:fixed;z-index:3;top:calc(8px + var(--t));left:8px;right:8px;display:flex;gap:8px;align-items:flex-start;pointer-events:none}
+#top>*{pointer-events:auto}
+.card{background:var(--ink);color:#fff;padding:9px 14px 10px;flex:1;max-width:440px}
+.card h2{font-size:32px}.card p{font-size:17px}
+.sq{width:48px;padding:0;display:grid;place-items:center;flex:none}
+.sq svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:square;stroke-linejoin:miter}
+#bar{position:fixed;z-index:3;left:0;right:0;bottom:0;padding:10px 8px calc(10px + var(--b));background:var(--ink);display:grid;gap:8px}
+#bar>div{display:flex;gap:6px;max-width:640px;width:100%;margin:auto;align-items:center}
+#bar button.sq{flex:1;background:#24485a;color:#fff;max-width:80px}
+#bar button[aria-pressed=true]{background:var(--sun);color:var(--ink)}
+#swb{border:3px solid #fff!important}
+#size{flex:1;accent-color:var(--sun);height:44px;margin:0 8px}
+#bar label{color:#fff;font-size:17px;padding-left:4px}
+</style>
+<div id="top" hidden><div class="card"><h2 id="tn"></h2><p id="ti"></p></div><button class="sq" id="quit" aria-label="Torna al menu"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+<div id="zm" hidden><button class="sq" id="gira" aria-pressed="false" aria-label="Ribalta Dendo dall’altro lato"><svg viewBox="0 0 24 24"><path stroke-dasharray="3 3" d="M12 3v18"/><path d="M9 7v10H3z"/><path fill="currentColor" d="M15 7v10h6z"/></svg></button><button class="sq" id="inv" aria-pressed="false" aria-label="Inverti i colori della mappa"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path fill="currentColor" d="M12 4h8v16h-8z"/></svg></button><button class="sq" id="zi" aria-label="Ingrandisci"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="sq" id="zo" aria-label="Rimpicciolisci"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button class="sq" id="zw" aria-label="Tutto il mondo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/></svg></button></div>
+<div id="bar" hidden>
+ <div><label for="size">Pennello</label><input type="range" id="size" min="3" max="60" value="18"><button id="hint">Aiuto −100</button></div>
+ <div>
+  <button class="sq" id="swb" aria-label="Cambia colore"></button>
+  <button class="sq" data-tool="b" aria-label="Pennello"><svg viewBox="0 0 24 24"><path d="M20 4L10 14M9 13c-3 0-3 3-5 6 4 1 8 0 8-3z"/></svg></button>
+  <button class="sq" data-tool="l" aria-label="Contorno che si riempie"><svg viewBox="0 0 24 24"><path stroke-dasharray="3 3.4" d="M6 6c5-4 14-1 14 5s-6 9-11 8S1 10 6 6z"/><circle cx="6" cy="6" r="1.6"/></svg></button>
+  <button class="sq" data-tool="e" aria-label="Gomma"><svg viewBox="0 0 24 24"><path d="M9 20l-5-5L14 5l6 6-9 9zM9 10l6 6M9 20h11"/></svg></button>
+  <button class="sq" data-tool="h" aria-label="Sposta la mappa"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg></button>
+  <button class="sq" id="undo" aria-label="Annulla"><svg viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 010 10h-4"/></svg></button>
+  <button class="go" id="done">Fatto</button>
+ </div>
+</div>
+
+<style>
+.sheet{position:fixed;z-index:4;left:0;right:0;bottom:0;margin:auto;max-width:560px;background:#fff;padding:16px 16px calc(16px + var(--b));display:grid;gap:12px;max-height:80vh;overflow:auto}
+.sheet h2{font-size:32px}
+#sv{height:min(25vh,190px);position:relative;touch-action:none;cursor:crosshair}
+#kn{position:absolute;width:28px;height:28px;margin:-14px;border:4px solid #fff;box-shadow:0 0 0 2px var(--ink)}
+.sheet{border-top:4px solid var(--ink)}.card{border:3px solid #fff}
+#zm [aria-pressed=true]{background:var(--sun)}
+#km{border:1px solid var(--ink)}#zm{position:fixed;z-index:3;right:8px;top:calc(96px + var(--t));display:grid;gap:6px}
+#hue{-webkit-appearance:none;appearance:none;width:100%;height:30px;margin:0;background:linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red)}
+#hue::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:38px;background:#fff;border:3px solid var(--ink)}
+#hue::-moz-range-thumb{width:26px;height:34px;background:#fff;border:3px solid var(--ink)}
+.row{display:flex;gap:12px;align-items:center}
+#pv{flex:1;height:48px;border:2px solid #0f2b3833}
+#res .row>div:last-child{flex:1}
+#rd{width:104px;flex:none}
+#pts{font:700 46px/1 "Jersey 15",monospace;color:var(--red)}
+.bar{height:14px;border:2px solid var(--ink);background:#d9e8ee;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--sea);}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:17px}
+.sw{height:36px;border:2px solid #0f2b3833;margin-top:4px}
+.key{font-size:17px;display:flex;gap:14px;flex-wrap:wrap}.key i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:5px}
+#lst div{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid #0f2b3822}
+#lst i{width:22px;height:22px;border:1px solid #0f2b3833}
+#lst b{font-variant-numeric:tabular-nums}
+</style>
+<section class="sheet" id="pick" hidden>
+ <h2>Di che colore è?</h2>
+ <div id="sv" tabindex="0" role="application" aria-label="Intensità e luminosità, usa le frecce"><div id="kn"></div></div>
+ <input type="range" id="hue" min="0" max="359" value="200" aria-label="Tinta">
+ <div class="row"><div id="pv"></div><button class="go" id="pok">Dipingi</button></div>
+</section>
+<section class="sheet" id="res" hidden>
+ <div class="row"><div id="rd"></div><div><h2 id="rn"></h2><div><span id="pts"></span> <span id="pu">punti</span></div><p id="say"></p></div></div>
+ <div class="two"><div><span id="ls">Sagoma</span> <b id="s1"></b><div class="bar"><i id="b1"></i></div></div><div class="sc"><span id="lc">Colore</span> <b id="s2"></b><div class="bar"><i id="b2"></i></div></div>
+ <div class="sc"><span id="lt">Il tuo</span><div class="sw" id="w1"></div></div><div class="sc"><span id="lg">Quello giusto</span><div class="sw" id="w2"></div></div></div>
+ <div class="key"><span><i style="background:#e53d24"></i><b id="kt" style="font-weight:400">Di troppo</b></span><span><i id="km" style="background:#0f2b38"></i><b id="kl" style="font-weight:400">Mancante</b></span></div>
+ <button class="go" id="next">Avanti</button>
+</section>
+<section class="sheet" id="end" hidden>
+ <div class="row"><div id="ed" style="width:104px;flex:none"></div><div><h2 id="et"></h2><div><span id="ep" style="font:700 46px/1 'Jersey 15',monospace;color:var(--red)"></span> <span id="su">su 5000</span></div><p id="er"></p><p id="eo" role="status"></p></div></div>
+ <form id="fs" hidden><label for="ns"></label><input type="text" id="ns" maxlength="16" placeholder="Nickname" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="go"></button></form>
+ <div id="lst"></div>
+ <button class="alt" id="ec" hidden style="background:var(--sun)"></button>
+ <div class="row"><button id="eh" style="flex:1;background:#d9e8ee">Menu</button><button class="go" id="ea" style="flex:1">Rigioca</button></div>
+</section>
+<style>
+.tab{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tab button{padding:0 6px}.tab [aria-pressed=true]{background:var(--sun)}
+#cli{max-height:46vh;overflow:auto;border:2px solid var(--ink)}#cli div{display:grid;grid-template-columns:3.2em 1fr auto;gap:8px;padding:9px 12px;border-bottom:1px solid #0f2b3822}#cli div.io{background:var(--sun);font-weight:700}#cli p{padding:18px 12px}#cli span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet input[type=text],.sheet input[type=email]{font:20px "Jersey 15",monospace;height:48px;border:3px solid var(--ink);padding:0 12px;width:100%;color:var(--ink);background:#fff;-webkit-user-select:text;user-select:text}
+.sheet form{display:grid;grid-template-columns:1fr auto;gap:8px}.sheet form label{grid-column:1/-1;font-weight:700}.sheet .av{min-height:1.4em;color:#b92a18}.lk{background:none!important;border:0!important;box-shadow:none!important;text-decoration:underline;padding:0 6px!important;font-weight:400!important}
+</style>
+<section class="sheet" id="cla" hidden><h2 id="clt">Classifica</h2>
+ <div class="tab"><button data-c="G"></button><button data-c="E"></button><button data-c="M"></button></div>
+ <div id="cli" aria-live="polite"></div>
+ <div class="row"><button id="ca" style="flex:1">Account</button><button class="go" id="cx" style="flex:1">Chiudi</button></div></section>
+<section class="sheet" id="acc" hidden><h2 id="act">Il tuo account</h2><p id="aci"></p>
+ <form id="fn"><label for="nk"></label><input type="text" id="nk" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="go">OK</button></form>
+ <form id="fe"><label for="em"></label><input type="email" id="em" autocomplete="email"><button>OK</button></form>
+ <form id="fc" hidden><label for="co"></label><input type="text" id="co" inputmode="numeric" maxlength="8" autocomplete="one-time-code"><button>OK</button></form>
+ <p class="av" id="av" role="status"></p>
+ <div class="row" style="flex-wrap:wrap;gap:0 10px"><button class="lk" id="am"></button><button class="lk" id="ae"></button><button class="lk" id="ad"></button><button class="lk" id="ap">Privacy</button></div>
+ <button class="go" id="ach">Chiudi</button></section>
+<section class="sheet" id="at" hidden><div class="row"><div class="sw" id="aw" style="width:56px;height:56px;margin:0"></div><div><h2 id="an">Tocca un paese</h2><p id="ac">Trascina per spostarti, pizzica o usa la rotella per lo zoom.</p></div></div><button class="go" id="ax">Chiudi l’atlante</button></section>
+
+<script src="lib/supabase.js"></script>
+<script src="lib/aggiorna.js"></script>
+<script type="module" src="gioco.js"></script>
+</body></html>

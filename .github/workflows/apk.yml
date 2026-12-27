@@ -1,0 +1,85 @@
+# A ogni push su main: prova il gioco, compila l'APK e, se ci sono i segreti di Supabase,
+# aggiorna il server e i telefoni. Alla fine pubblica il sito su GitHub Pages.
+# Segreti: Settings > Secrets and variables > Actions. Sito: Settings > Pages > Source: GitHub Actions.
+name: Rilascio
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: rilascio, cancel-in-progress: false }
+jobs:
+  rilascio:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Chiave di firma e numero di build
+        env:
+          FIRMA_P12: ${{ secrets.FIRMA_P12 }}
+        run: |
+          if [ -z "$FIRMA_P12" ]; then
+            echo "::error::Manca il segreto FIRMA_P12: senza, l'APK non si installerebbe sopra quello degli amici."; exit 1
+          fi
+          printf %s "$FIRMA_P12" | base64 -di > android/app/amici.p12
+          keytool -list -keystore android/app/amici.p12 -storetype PKCS12 -storepass dendo-amici >/dev/null
+          # Il vecchio repository era arrivato a 7: si riparte da 101, così i telefoni vedono un numero più alto
+          echo "BUILD=$((GITHUB_RUN_NUMBER + 100))" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - name: Numero di versione
+        run: |
+          sed -i "s/BUILD = ''/BUILD = '$BUILD'/" www/versione.js
+          V=$(sed -n "s/.*VERSIONE = '\(.*\)'.*/\1/p" www/versione.js)
+          N=$(sed -n "s/.*NATIVA = \([0-9]*\).*/\1/p" www/versione.js)
+          sed -i "s/versionCode 1$/versionCode $BUILD/; s/versionName \"1.0\"/versionName \"$N.0.0\"/" android/app/build.gradle
+          echo "NOME=$V.$BUILD" >> "$GITHUB_ENV"
+      - run: npm run aggiorna
+      - run: npm test
+      - run: npx cap sync android
+      - name: Compila l'APK
+        run: chmod +x gradlew && ./gradlew assembleDebug
+        working-directory: android
+      - name: Prepara i file
+        run: |
+          mkdir -p uscita && cp android/app/build/outputs/apk/debug/app-debug.apk uscita/dendo.apk
+          (cd www && zip -qr ../uscita/www.zip .)
+      - uses: actions/upload-artifact@v7
+        with: { name: dendo-apk, path: uscita/dendo.apk }
+      - name: Mappa e funzione sul server
+        if: env.SUPABASE_SECRET_KEY != '' && env.SUPABASE_ACCESS_TOKEN != ''
+        run: |
+          node strumenti/pubblica.mjs mappa
+          REF=$(sed -n "s#.*https://\([a-z0-9]*\)\.supabase\.co.*#\1#p" www/config.js)
+          npx supabase functions deploy partita --remote="$REF" --use-api --no-verify-jwt --yes
+      - name: APK e aggiornamento per i telefoni
+        if: env.SUPABASE_SECRET_KEY != '' && env.SUPABASE_ACCESS_TOKEN != ''
+        run: node strumenti/pubblica.mjs app uscita/www.zip uscita/dendo.apk
+      - name: Release su GitHub
+        run: |
+          # Se rilanci un rilascio già pubblicato, sostituisce l'APK invece di fermarsi
+          if gh release view "v$NOME" >/dev/null 2>&1; then
+            gh release upload "v$NOME" uscita/dendo.apk --clobber
+          else
+            gh release create "v$NOME" uscita/dendo.apk --title "Dendo $NOME" \
+              --notes "Per Android: scarica dendo.apk e aprilo dal telefono. Si installa sopra la versione precedente."
+          fi
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: www }
+      - name: Avviso se mancano i segreti
+        if: env.SUPABASE_SECRET_KEY == '' || env.SUPABASE_ACCESS_TOKEN == ''
+        run: echo "::warning::Mancano i segreti di Supabase. APK creato, ma server e telefoni non aggiornati."
+  # Dopo il server, così il sito e la mappa cambiano insieme
+  sito:
+    needs: rilascio
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v5

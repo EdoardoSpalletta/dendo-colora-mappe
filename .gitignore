@@ -1,0 +1,9 @@
+node_modules/
+supabase/.temp/
+supabase/.branches/
+.env*
+.DS_Store
+# Chiave di firma dell'app: mai nel repository
+*.p12
+*.jks
+*.keystore

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "dendo",
+  "auth": {
+    // CAMBIA: l'indirizzo del tuo sito, serve per i link nelle email
+    "site_url": "http://localhost:3000",
+    // Gli ospiti sono utenti anonimi di Supabase
+    "enable_anonymous_sign_ins": true,
+    "email": {
+      "enabled": true,
+      "enable_confirmations": true,
+      "double_confirm_changes": false,
+      "otp_length": 6,
+      "template": {
+        "email_change": { "subject": "Il tuo codice per Dendo colora mappe", "content_path": "./supabase/templates/codice.html" },
+        "magic_link": { "subject": "Il tuo codice per Dendo colora mappe", "content_path": "./supabase/templates/codice.html" }
+      }
+    }
+  },
+  "functions": {
+    // Il controllo dell'utente lo fa la funzione stessa con auth.getUser()
+    "partita": { "verify_jwt": false }
+  }
+}
