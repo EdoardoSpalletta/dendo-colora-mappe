@@ -1,0 +1,4 @@
+# Stessi fine riga su Windows e Linux: i test confrontano i file
+* text=auto eol=lf
+*.p12 binary
+*.jar binary

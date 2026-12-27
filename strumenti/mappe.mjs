@@ -152,6 +152,19 @@ export function leggiSvg(testo, id) {
   return { info, land: T.map(codifica).filter(e => e.length >= 6), paesi: voci.map(v => v.o) };
 }
 
+// Le partite salvate ricordano la posizione dei paesi: rinominare e aggiungere in fondo si può, spostare o togliere no
+export function controllaOrdine(id, prima, dopo) {
+  const guai = [];
+  prima.forEach((n, i) => {
+    if (dopo[i] === n) return;
+    const j = dopo.indexOf(n);
+    if (j >= 0) guai.push(`"${n}" era al posto ${i + 1} e ora è al ${j + 1}`);
+    else if (i >= dopo.length || prima.includes(dopo[i])) guai.push(`"${n}" (posto ${i + 1}) non c'è più`);
+  });
+  if (guai.length) throw new Error(`${id}.svg: l'ordine dei paesi è cambiato e le partite salvate non tornerebbero.\n  - ${guai.slice(0, 5).join('\n  - ')}${guai.length > 5 ? `\n  - e altri ${guai.length - 5}` : ''}\nRimetti l'ordine di prima e lascia i paesi nuovi in fondo.`);
+}
+const nomi = (f, tieni = () => true) => existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')).filter(r => r.n && tieni(r)).map(r => r.n) : [];
+
 const righe = r => '[\n' + r.map(o => JSON.stringify(o)).join(',\n') + '\n]\n';
 export function converti(dir = 'mappe', www = 'www', dico = console.log) {
   const m = {}, elenco = [];
@@ -160,6 +173,9 @@ export function converti(dir = 'mappe', www = 'www', dico = console.log) {
     m[id] = leggiSvg(readFileSync(`${dir}/${f}`, 'utf8'), id);
   }
   const base = m['1444'], oggi = m.oggi; if (!base || !oggi) throw new Error('Mancano mappe/1444.svg o mappe/oggi.svg');
+  controllaOrdine('1444', nomi(www + '/map.json', r => !r.o), base.paesi.map(p => p.n));
+  controllaOrdine('oggi', nomi(www + '/map.json', r => r.o), oggi.paesi.map(p => p.n));
+  for (const id in m) if (id !== '1444' && id !== 'oggi') controllaOrdine(id, nomi(`${www}/mappe/${id}.json`), m[id].paesi.map(p => p.n));
   writeFileSync(www + '/map.json', righe([...base.land.map(l => ({ land: [l] })), ...base.paesi, ...oggi.paesi.map(p => ({ o: 1, ...p }))]));
   dico(`map.json: 1444 (${base.paesi.length} paesi), oggi (${oggi.paesi.length})`);
   if (!existsSync(www + '/mappe')) mkdirSync(www + '/mappe');

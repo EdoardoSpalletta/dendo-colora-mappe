@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { apri } from './backend.mjs';
 import { gestisci } from '../supabase/functions/partita/logica.js';
 import { calcola, leggiMappa, scegli, semplifica } from '../www/punti.js';
-import { converti, leggiSvg } from '../strumenti/mappe.mjs';
+import { controllaOrdine, converti, leggiSvg } from '../strumenti/mappe.mjs';
 import { mkdtempSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 
@@ -114,6 +114,12 @@ test('mappa sbagliata: errori comprensibili', () => {
   const s = leggiSvg(svg('<rect id="Sotto" width="90" height="90" fill="red"/><rect id="Sopra" x="30" y="30" width="30" height="30" fill="blue"/>' + [1, 2, 3].map(i => `<rect id="P${'abc'[i - 1]}" x="${i * 100}" width="50" height="50" fill="green"/>`).join('')), 'x');
   assert.equal(s.paesi[0].p.length, 2, 'chi sta sopra buca chi sta sotto');
   assert.throws(() => leggiSvg(svg('<path id="Roma" d="M0 0h9v9z"/>'), 'x'), /"Roma" non ha un colore/);
+});
+test('ordine dei paesi protetto', () => {
+  const a = ['A', 'B', 'C'], c = d => controllaOrdine('x', a, d);
+  c(['A', 'B', 'C', 'D']); c(['A', 'Bi', 'C']);
+  assert.throws(() => c(['B', 'A', 'C']), /"A" era al posto 1 e ora è al 2/); assert.throws(() => c(['A', 'C']), /"B" \(posto 2\) non c'è più/);
+  assert.throws(() => c(['A', 'B']), /"C"/); assert.throws(() => c(['A', 'N', 'B', 'C']), /ordine/);
 });
 test('mappe aggiunte: partita e classifica proprie', async () => {
   const { come, db, utente } = await apri(), a = await utente(), M = { ...mappa, extra: async id => id === 'terre-di-prova' ? provaMappa() : null }, G = c => gestisci(c, a, db, M);

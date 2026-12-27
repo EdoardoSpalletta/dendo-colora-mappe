@@ -11,6 +11,15 @@ compare nel gioco sotto **Altre**, con partite e classifica sue.
 
 Aggiungi solo mappe disegnate da voi o con una licenza che lo permette: il repository e il gioco sono pubblici.
 
+## Cambiare una mappa che c'è già
+
+1. Modifica il file SVG in questa cartella e salvalo con lo stesso nome.
+2. Facoltativo, per controllare subito: `npm install` la prima volta, poi `npm run mappe` e `npm run prova` (apre il gioco su http://localhost:3000 con un server finto).
+3. Fai commit e push. Il rilascio converte la mappa, la prova e la porta su Supabase, app e sito. Su Supabase non serve fare niente a mano.
+
+Si può cambiare forma, colore, nome e dati, e aggiungere paesi in fondo. Non si può spostare o togliere un paese: il rilascio si ferma e lo dice.
+Le partite già finite tengono i loro punti. Il server vede la mappa nuova entro 5 minuti dalla fine del rilascio.
+
 ## Come si disegna (Inkscape, Illustrator, Figma)
 
 - **Un paese = una forma chiusa con un nome e un colore pieno.** Il nome è quello dell'oggetto: in Inkscape l'etichetta nel pannello Livelli e oggetti, in Illustrator e Figma il nome del livello.
@@ -49,6 +58,8 @@ Un esempio completo è in `test/mappe/terre-di-prova.svg`.
 
 Hanno `data-unita="50"`: le coordinate sono già quelle del gioco e vengono copiate esatte, senza adattarle.
 
-- **Non cambiare l'ordine dei paesi**: le partite salvate usano la posizione. I paesi nuovi vanno in fondo.
+- Se sposti una costa, modifica anche la forma `terra`: contano solo i punti dipinti sulla terra.
+- Se allarghi un paese, restringi il vicino: qui le sovrapposizioni non si tolgono da sole.
+- In Inkscape non cambiare dimensioni della pagina o `viewBox`.
 - `data-centro` è la posizione della capitale, `data-zona` vale `E` (Europa) o `M` (Mondo).
 - `www/map.json` e `www/mappe/` sono generati: non modificarli a mano.
