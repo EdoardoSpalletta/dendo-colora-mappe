@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" viewBox="0 0 800 600" data-nome="Terre di Prova" data-en="Test Lands" data-frase="I regni di Valdombra, prima che bruciasse la mappa.">
+<style>.cls-1{fill:#7b3fa0;stroke:#000} .cls-2 , .x{ fill : #2f8f5b }</style>
+<rect id="mare" width="800" height="600" fill="#1c7fa0"/>
+<g inkscape:groupmode="layer" inkscape:label="Livello 1" transform="translate(100 50)">
+ <path id="path12" inkscape:label="Valdombra" class="cls-1" data-capitale="Rocca Nera" data-centro="" d="M0 0H200V150C150 200 50 100 0 150Z"/>
+ <path id="Alto_Mare" class="cls-2" d="M200.3 0h180v100q-60 80 -180 50z"/>
+ <g id="Isole_Grigie" style="fill:rgb(140, 150,160)"><circle cx="480" cy="60" r="40"/><ellipse cx="560" cy="150" rx="30" ry="18" transform="rotate(20 560 150)"/></g>
+ <polygon id="Pietrafredda" fill="orange" points="0,150 50,133 100,140 200,150 200,330 0,330"/>
+ <path fill="#c33" fill-rule="evenodd" d="M200 150 L380 110 V330 H200Z M260 200h60v60h-60z"><title>Regno dell'Anello</title></path>
+ <rect id="Enclave" x="260" y="200" width="60" height="60" fill="#ee4"/>
+ <text x="10" y="20">non un paese</text>
+</g></svg>

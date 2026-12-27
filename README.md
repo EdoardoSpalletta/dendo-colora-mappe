@@ -66,10 +66,15 @@ Per il Play Store serve un AAB firmato con una chiave tua, e l'`appId` definitiv
 Dal sito: Condividi > Aggiungi a schermata Home. Per l'App Store, su un Mac con Xcode:
 `npm i @capacitor/ios && npx cap add ios && npx cap open ios`
 
+## Mappe
+
+Le mappe sono SVG in `mappe/`. Per aggiungerne una basta metterci il file: avrà partite e classifica proprie. Guida: `mappe/LEGGIMI.md`.
+`npm run mappe` le converte (lo fa anche il rilascio, dentro `npm run aggiorna`).
+
 ## Come funziona
 
 - `www/punti.js` calcola i punti ed è lo stesso file sul server. Se lo modifichi:
-  `npm run sincronizza`, poi rilancia `functions deploy`. Se modifichi `map.json`, ricaricalo nel bucket `dati`.
+  `npm run sincronizza`, poi rilancia `functions deploy`. `map.json` nasce dagli SVG in `mappe/`: il rilascio lo carica nel bucket `dati`.
 - Il server sceglie i paesi, riceve i tratti disegnati e ricalcola il punteggio, un turno alla volta.
   Il client non può scrivere nelle tabelle.
 - La sfida del giorno è uguale per tutti, si gioca una volta e cambia a mezzanotte (ora italiana).

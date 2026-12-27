@@ -6,7 +6,8 @@ import { extname } from 'node:path';
 import { apri } from './backend.mjs';
 import { Errore, gestisci } from '../supabase/functions/partita/logica.js';
 import { leggiMappa } from '../www/punti.js';
-const mappa = leggiMappa(JSON.parse(readFileSync('www/map.json', 'utf8'))), { come, db, utente, pg } = await apri();
+const WWW = process.env.WWW || 'www', leggi = f => leggiMappa(JSON.parse(readFileSync(`${WWW}/${f}`, 'utf8')));
+const mappa = { ...leggi('map.json'), extra: async id => { try { return leggi(`mappe/${id}.json`); } catch { return null; } } }, { come, db, utente, pg } = await apri();
 const b64 = o => Buffer.from(JSON.stringify(o)).toString('base64url');
 const profilo = async id => { const u = (await pg.query('select * from auth.users where id=$1', [id])).rows[0]; return u && { id, aud: 'authenticated', role: 'authenticated', email: u.email ?? '', is_anonymous: !u.email, app_metadata: {}, user_metadata: {}, created_at: new Date().toISOString() }; };
 const sessione = async id => ({ access_token: `${b64({ alg: 'HS256' })}.${b64({ sub: id, exp: 9999999999 })}.x`, token_type: 'bearer', expires_in: 1e8, expires_at: 9999999999, refresh_token: id, user: await profilo(id) });
@@ -32,6 +33,6 @@ http.createServer(async (q, r) => {
     if (P === '/rest/v1/rpc/imposta_nick') return dai((await come(uid, 'select imposta_nick($1) n', [c.p_nick]))[0].n);
     if (P === '/rest/v1/rpc/classifica') return dai(await come(uid, 'select * from classifica($1)', [c.p_tipo]));
     if (P === '/functions/v1/partita') return dai(await gestisci(c, uid, db, mappa));
-    const f = P === '/' ? '/index.html' : P; r.writeHead(200, { 'content-type': TIPI[extname(f)] ?? 'text/plain' }); r.end(readFileSync('www' + f));
+    const f = P === '/' ? '/index.html' : P; r.writeHead(200, { 'content-type': TIPI[extname(f)] ?? 'text/plain' }); r.end(readFileSync(WWW + f));
   } catch (e) { e instanceof Errore ? dai({ errore: e.message }) : dai({ message: e.message, code: 'P0001' }, e.code === 'ENOENT' ? 404 : 400); }
 }).listen(PORTA, () => console.log('http://localhost:' + PORTA));

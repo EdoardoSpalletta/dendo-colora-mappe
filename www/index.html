@@ -39,13 +39,15 @@ img{image-rendering:pixelated;display:block;width:100%}
 #msg{grid-column:1/-1;font-size:17px;min-height:18px}
 #home{padding:0;background:none;overflow-y:auto}#home .hd{width:100%;background:var(--deep);border-bottom:4px solid var(--ink);padding:calc(20px + var(--t)) 16px 16px}#hero{flex:1 0 110px;width:100%;container-type:size;overflow:hidden;display:grid;place-items:end center}#hero img{width:min(74cqw,77cqh,340px)}.menu{max-width:none;background:var(--deep);border-top:4px solid var(--ink);padding:26px max(16px,50% - 230px) calc(10px + var(--b))}
 @media(max-height:820px){.on:not([hidden])~#atl,.on:not([hidden])~#lng{min-height:50px}}.menu button{min-height:52px}
-.era{display:inline-grid;grid-template-columns:1fr 1fr;margin-top:10px;border:3px solid var(--ink)}.era button{min-height:44px;min-width:96px;border:0;background:#24485a;color:#fff}.era [aria-pressed=true]{background:var(--sun);color:var(--ink)}
+.extra #mE{display:none}.extra #mM{grid-column:1/-1}#mpl{display:grid;gap:10px}#mpl [aria-pressed=true]{background:var(--sun)}
+#eo3{max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 10px}
+.era{display:inline-grid;grid-auto-flow:column;grid-auto-columns:auto;margin-top:10px;border:3px solid var(--ink)}.era button{min-height:44px;min-width:96px;border:0;background:#24485a;color:#fff}.era [aria-pressed=true]{background:var(--sun);color:var(--ink)}
 #ver{grid-column:1/-1;font-size:15px;color:#bcdbe6}#msg:empty{display:none}#msg a{color:var(--sun);font-weight:700;display:inline-block;padding:10px}
 .oggi .sc,.oggi #swb{display:none}.oggi .two{grid-template-columns:1fr}
 .pila{display:inline-grid;justify-items:center}#home p.pila{display:grid}.pila>span{grid-area:1/1}.via{visibility:hidden}.menu .pila>span,.menu small{white-space:nowrap}.menu small{overflow:hidden;text-overflow:ellipsis}.menu small.pila{display:grid;justify-content:center}.menu button{padding-inline:6px}@media(max-width:350px){.menu small{font-size:15px}}.menu button:disabled{opacity:.45;cursor:default}
 </style>
 <section id="home">
- <div class="hd"><h1>Dendo colora mappe</h1><div class="era" role="group" aria-label="Anno"><button data-era="1444">1444</button><button data-era="oggi" id="eo2"></button></div><p>È il 1444 e qualcuno ha cancellato i confini. Ridipingili a memoria.</p></div>
+ <div class="hd"><h1>Dendo colora mappe</h1><div class="era" role="group" aria-label="Anno"><button data-era="1444">1444</button><button data-era="oggi" id="eo2"></button><button id="eo3" hidden></button></div><p>È il 1444 e qualcuno ha cancellato i confini. Ridipingili a memoria.</p></div>
  <div id="hero"></div>
  <div class="menu">
   <button class="go" id="mE"><span>Europa</span><small id="rE">5 paesi</small></button>
@@ -150,6 +152,7 @@ img{image-rendering:pixelated;display:block;width:100%}
  <p class="av" id="av" role="status"></p>
  <div class="row" style="flex-wrap:wrap;gap:0 10px"><button class="lk" id="am"></button><button class="lk" id="ae"></button><button class="lk" id="ad"></button><button class="lk" id="ap">Privacy</button></div>
  <button class="go" id="ach">Chiudi</button></section>
+<section class="sheet" id="mp" hidden><h2 id="mpt">Altre mappe</h2><div id="mpl"></div><button class="go" id="mpx">Chiudi</button></section>
 <section class="sheet" id="at" hidden><div class="row"><div class="sw" id="aw" style="width:56px;height:56px;margin:0"></div><div><h2 id="an">Tocca un paese</h2><p id="ac">Trascina per spostarti, pizzica o usa la rotella per lo zoom.</p></div></div><button class="go" id="ax">Chiudi l’atlante</button></section>
 
 <script src="lib/supabase.js"></script>

@@ -1,6 +1,6 @@
 {
   "name": "dendo-colora-mappe",
-  "version": "1.19.0",
+  "version": "1.20.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,7 +12,8 @@
     "sincronizza": "node strumenti/sincronizza.mjs",
     "prova": "node test/finto-supabase.mjs",
     "claude": "node strumenti/claude.mjs",
-    "aggiorna": "esbuild strumenti/aggiorna.js --bundle --format=iife --global-name=Aggiorna --target=es2020 --charset=utf8 --outfile=www/lib/aggiorna.js"
+    "mappe": "node strumenti/mappe.mjs",
+    "aggiorna": "node strumenti/mappe.mjs && esbuild strumenti/aggiorna.js --bundle --format=iife --global-name=Aggiorna --target=es2020 --charset=utf8 --outfile=www/lib/aggiorna.js"
   },
   "dependencies": {
     "@capacitor/android": "^8.7.2",
@@ -23,7 +24,10 @@
   "devDependencies": {
     "@capacitor/cli": "^8.7.2",
     "@electric-sql/pglite": "^0.6.4",
+    "@xmldom/xmldom": "^0.9.12",
+    "clipper-lib": "^6.4.2",
     "esbuild": "^0.28.2",
-    "supabase": "^3.8.0"
+    "supabase": "^3.8.0",
+    "svgpath": "^2.8.0"
   }
 }

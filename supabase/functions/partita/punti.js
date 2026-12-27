@@ -15,14 +15,15 @@ export function ring(e) {
 }
 
 export function leggiMappa(righe) {
-  const land = [], paesi = [], oggi = []; // paesi: 1444, oggi: confini attuali
+  const land = [], paesi = [], oggi = []; let info = null; // paesi: 1444 (o la mappa aggiunta), oggi: confini attuali
   for (const o of righe) {
+    if (o.mappa) { info = o.mappa; continue; }
     if (o.land) { land.push(...o.land.map(ring)); continue; }
     const r = o.p.map(ring), b = [...r[0].b];
     for (const q of r) { b[0] = Math.min(b[0], q.b[0]); b[1] = Math.min(b[1], q.b[1]); b[2] = Math.max(b[2], q.b[2]); b[3] = Math.max(b[3], q.b[3]); }
     (o.o ? oggi : paesi).push({ ...o, r, b });
   }
-  return { land, paesi, oggi };
+  return { land, paesi, oggi, info };
 }
 
 // Riempie anelli su una griglia (pari-dispari: i mari interni restano buchi)
@@ -133,7 +134,10 @@ export function scegli(paesi, tipo, caso = Math.random) {
   const out = [];
   for (const [d, q] of [[1, 2], [2, 2], [3, 1]]) {
     const a = paesi.map((_, i) => i).filter(i => paesi[i].d === d && (tipo !== 'E' || paesi[i].z === 'E'));
-    for (let j = 0; j < q; j++) out.push(a.splice(Math.floor(caso() * a.length), 1)[0]);
+    for (let j = 0; j < q && a.length; j++) out.push(a.splice(Math.floor(caso() * a.length), 1)[0]);
   }
+  // Mappe senza abbastanza paesi di una difficoltà: si completa con gli altri
+  const altri = paesi.map((_, i) => i).filter(i => !out.includes(i) && (tipo !== 'E' || paesi[i].z === 'E'));
+  while (out.length < 5 && altri.length) out.push(altri.splice(Math.floor(caso() * altri.length), 1)[0]);
   return out;
 }

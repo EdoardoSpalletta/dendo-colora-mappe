@@ -27,11 +27,20 @@ const db = {
   eliminaUtente: async (u: string) => ok(await sb.auth.admin.deleteUser(u)),
 };
 
-// La mappa sta in Storage (bucket privato "dati"): si legge una volta e resta in memoria
-let mappa: ReturnType<typeof leggiMappa> | null = null;
-async function caricaMappa() {
-  return mappa ??= leggiMappa(JSON.parse(await ok(await sb.storage.from("dati").download("map.json")).text()));
+// Le mappe stanno in Storage (bucket privato "dati"): restano in memoria 5 minuti, così un aggiornamento arriva da solo
+const memoria = new Map<string, { m: ReturnType<typeof leggiMappa>; fino: number }>();
+async function scarica(nome: string) {
+  const c = memoria.get(nome);
+  if (c && c.fino > Date.now()) return c.m;
+  const m = leggiMappa(JSON.parse(await ok(await sb.storage.from("dati").download(nome)).text()));
+  memoria.set(nome, { m, fino: Date.now() + 3e5 });
+  return m;
 }
+const caricaMappa = async () => ({
+  ...await scarica("map.json"),
+  // Una mappa che non c'è diventa "tipo_non_valido"
+  extra: (id: string) => scarica(`mappe/${id}.json`).catch(() => null),
+});
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",

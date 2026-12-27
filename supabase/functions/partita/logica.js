@@ -21,14 +21,20 @@ export function controllaTurno(t) {
   return { tratti, colore: t.colore.toLowerCase(), aiuto: t.aiuto === true };
 }
 
-// Tipi: E Europa, M Mondo, G sfida del giorno (1444); OE e OM con i paesi di oggi
-const elenco = (mappa, tipo) => tipo[0] === 'O' ? mappa.oggi : mappa.paesi;
+// Tipi: E Europa, M Mondo, G sfida del giorno (1444); OE e OM con i paesi di oggi; X:nome per le mappe aggiunte
+async function atlante(mappa, tipo) {
+  if (['E', 'M', 'G'].includes(tipo)) return { land: mappa.land, paesi: mappa.paesi, sagoma: false };
+  if (['OE', 'OM'].includes(tipo)) return { land: mappa.land, paesi: mappa.oggi, sagoma: true };
+  const id = /^X:([a-z0-9-]{1,30})$/.exec(tipo)?.[1], m = id && await mappa.extra?.(id);
+  return m ? { land: m.land, paesi: m.paesi, sagoma: !!m.info?.sagoma } : no('tipo_non_valido');
+}
 const fuori = p => ({ id: p.id, tipo: p.tipo, paesi: p.paesi, fatti: p.fatti, turni: p.turni, punti: p.punti });
 
 export async function gestisci(corpo, utente, db, mappa) {
   if (corpo?.azione === 'inizia') {
     const { tipo } = corpo;
-    if (!['E', 'M', 'G', 'OE', 'OM'].includes(tipo)) no('tipo_non_valido');
+    if (typeof tipo !== 'string') no('tipo_non_valido');
+    const A = await atlante(mappa, tipo);
     if (tipo === 'G') {
       const giorno = await db.oggi(), gia = await db.partitaDelGiorno(utente, giorno);
       if (gia) return gia.fine ? no('gia_giocata') : fuori(gia); // si riprende da dove si era
@@ -36,14 +42,15 @@ export async function gestisci(corpo, utente, db, mappa) {
       return fuori(await db.nuova({ utente, tipo, giorno, paesi }));
     }
     if (await db.partiteUltimaOra(utente) >= LIMITI.partiteOra) no('troppe_partite');
-    return fuori(await db.nuova({ utente, tipo, paesi: scegli(elenco(mappa, tipo), tipo.at(-1)) }));
+    return fuori(await db.nuova({ utente, tipo, paesi: scegli(A.paesi, tipo[0] === 'X' ? 'M' : tipo.at(-1)) }));
   }
   if (corpo?.azione === 'turno') {
     if (!UUID.test(corpo.id ?? '')) no('partita_non_trovata');
     const p = await db.trova(corpo.id, utente) ?? no('partita_non_trovata');
     if (p.fine || corpo.n !== p.fatti) no('turno_non_valido');
-    const t = controllaTurno(corpo), i = p.paesi[p.fatti];
-    const e = calcola(mappa.land, elenco(mappa, p.tipo)[i], t.tratti, t.colore, t.aiuto, p.tipo[0] === 'O');
+    const t = controllaTurno(corpo), i = p.paesi[p.fatti], A = await atlante(mappa, p.tipo);
+    if (!A.paesi[i]) no('partita_non_trovata');
+    const e = calcola(A.land, A.paesi[i], t.tratti, t.colore, t.aiuto, A.sagoma);
     const turni = [...p.turni, { i, tot: e.tot, ps: e.ps, pc: e.pc, mio: t.colore, aiuto: t.aiuto }], fatti = p.fatti + 1;
     const dopo = { turni, fatti, punti: p.punti + e.tot, ...(fatti === 5 && { fine: new Date().toISOString() }) };
     // "p.fatti" nella condizione: due invii insieme non contano due volte

@@ -1,7 +1,7 @@
 // Carica su Supabase Storage la mappa del server, l'APK e l'aggiornamento per i telefoni.
 // Lo lancia GitHub. Uso: node strumenti/pubblica.mjs mappa | app aggiornamento.zip app.apk
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
 import { SUPABASE_URL } from '../www/config.js';
 import { VERSIONE, BUILD, NATIVA } from '../www/versione.js';
@@ -26,7 +26,10 @@ const carica = async (bucket, nome, dati, contentType, cacheControl = '0') => {
   console.log(`${bucket}/${nome}: ${dati.length} byte`);
 };
 const [cosa, zip, apk] = process.argv.slice(2);
-if (cosa === 'mappa') await carica('dati', 'map.json', readFileSync('www/map.json'), 'application/json');
+if (cosa === 'mappa') {
+  await carica('dati', 'map.json', readFileSync('www/map.json'), 'application/json');
+  for (const f of readdirSync('www/mappe')) if (f !== 'elenco.json') await carica('dati', 'mappe/' + f, readFileSync('www/mappe/' + f), 'application/json');
+}
 else if (cosa === 'app') {
   if (!BUILD) throw new Error('Manca il numero di build');
   const dati = readFileSync(zip), www = `www-${BUILD}.zip`;

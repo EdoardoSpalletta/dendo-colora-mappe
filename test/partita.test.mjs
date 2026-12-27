@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { apri } from './backend.mjs';
 import { gestisci } from '../supabase/functions/partita/logica.js';
-import { calcola, leggiMappa, semplifica } from '../www/punti.js';
+import { calcola, leggiMappa, scegli, semplifica } from '../www/punti.js';
+import { converti, leggiSvg } from '../strumenti/mappe.mjs';
+import { mkdtempSync, readdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 
 const mappa = leggiMappa(JSON.parse(readFileSync('www/map.json', 'utf8')));
 const perfetto = i => ({ tratti: mappa.paesi[i].r.map(r => ({ t: 'l', r: 0, p: [...r.p] })), colore: mappa.paesi[i].col });
@@ -85,4 +88,39 @@ test('un disegno al limite resta veloce', () => {
   const tratti = Array.from({ length: 40 }, () => ({ t: 'b', r: 3, p: Array.from({ length: 600 }, () => Math.random() * 60 - 50) }));
   const t = performance.now(); calcola(mappa.land, mappa.paesi[0], tratti, '#000000', false); const ms = performance.now() - t;
   console.log('  peggior caso', ms | 0, 'ms'); assert.ok(ms < 1500);
+});
+
+test('i file del gioco corrispondono agli SVG in mappe/', () => {
+  const d = mkdtempSync(tmpdir() + '/dendo-'); converti('mappe', d, () => {});
+  assert.equal(readFileSync(d + '/map.json', 'utf8'), readFileSync('www/map.json', 'utf8'), 'lancia npm run mappe');
+  assert.deepEqual(readdirSync(d + '/mappe'), readdirSync('www/mappe'));
+  for (const f of readdirSync(d + '/mappe')) assert.equal(readFileSync(d + '/mappe/' + f, 'utf8'), readFileSync('www/mappe/' + f, 'utf8'));
+});
+const PROVA = readFileSync('test/mappe/terre-di-prova.svg', 'utf8');
+const provaMappa = () => { const { info, land, paesi } = leggiSvg(PROVA, 'terre-di-prova'); return leggiMappa(JSON.parse(JSON.stringify([{ mappa: info }, ...land.map(l => ({ land: [l] })), ...paesi]))); };
+test('mappa disegnata a mano: nomi, colori, buchi, gruppi, curve', () => {
+  const m = provaMappa(), p = Object.fromEntries(m.paesi.map(p => [p.n, p]));
+  assert.deepEqual(Object.keys(p), ['Valdombra', 'Alto Mare', 'Isole Grigie', 'Pietrafredda', "Regno dell'Anello", 'Enclave']);
+  assert.deepEqual(Object.values(p).map(p => p.col), ['#7b3fa0', '#2f8f5b', '#8c96a0', '#ffa500', '#cc3333', '#eeee44']);
+  assert.equal(p['Isole Grigie'].r.length, 2); assert.equal(p["Regno dell'Anello"].r.length, 2); assert.equal(p.Valdombra.cap, 'Rocca Nera');
+  assert.equal(m.land.length, 4, 'terraferma, due isole e il lago: nessuna fessura lungo i confini');
+  // il lazo riempie anche i buchi: chi ha un'enclave non può arrivare al 100%
+  for (const q of m.paesi) if (q.n !== "Regno dell'Anello") assert.ok(calcola(m.land, q, q.r.map(r => ({ t: 'l', r: 0, p: [...r.p] })), q.col, false).iou > .97, q.n);
+  const s = scegli(m.paesi, 'M'); assert.equal(new Set(s).size, 5); assert.ok(s.every(i => m.paesi[i]));
+});
+test('mappa sbagliata: errori comprensibili', () => {
+  const svg = x => `<svg xmlns="http://www.w3.org/2000/svg">${x}</svg>`;
+  assert.throws(() => leggiSvg(svg('<path id="path1" fill="red" d="M0 0h9v9z"/>'), 'x'), /path1.*non ha un nome[^]*almeno 5 paesi/);
+  const s = leggiSvg(svg('<rect id="Sotto" width="90" height="90" fill="red"/><rect id="Sopra" x="30" y="30" width="30" height="30" fill="blue"/>' + [1, 2, 3].map(i => `<rect id="P${'abc'[i - 1]}" x="${i * 100}" width="50" height="50" fill="green"/>`).join('')), 'x');
+  assert.equal(s.paesi[0].p.length, 2, 'chi sta sopra buca chi sta sotto');
+  assert.throws(() => leggiSvg(svg('<path id="Roma" d="M0 0h9v9z"/>'), 'x'), /"Roma" non ha un colore/);
+});
+test('mappe aggiunte: partita e classifica proprie', async () => {
+  const { come, db, utente } = await apri(), a = await utente(), M = { ...mappa, extra: async id => id === 'terre-di-prova' ? provaMappa() : null }, G = c => gestisci(c, a, db, M);
+  await come(a, "select imposta_nick('Prova1')");
+  for (const tipo of ['X:altra', 'X:../map', 'Z', null]) await assert.rejects(G({ azione: 'inizia', tipo }), err('tipo_non_valido'));
+  const m = provaMappa(), p = await G({ azione: 'inizia', tipo: 'X:terre-di-prova' });
+  for (let n = 0; n < 5; n++) { const q = m.paesi[p.paesi[n]]; await G({ azione: 'turno', id: p.id, n, colore: q.col, tratti: q.r.map(r => ({ t: 'l', r: 0, p: [...r.p] })) }); }
+  const c = await come(a, "select * from classifica('X:terre-di-prova')"); assert.equal(c.length, 1); assert.ok(c[0].punti > 4000);
+  assert.equal((await come(a, "select * from classifica('E')")).length, 0);
 });
