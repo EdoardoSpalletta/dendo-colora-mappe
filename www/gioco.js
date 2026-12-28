@@ -203,7 +203,7 @@ async function registra(){$('eo').textContent='';$('fs').hidden=true;$('ec').hid
  else{$('eo').textContent='';$('ns').value='';$('fs').hidden=false}}
 function salvato(g){$('fs').hidden=true;$('eo').textContent=T('Punteggio salvato: ','Score saved: ')+(g.punti??esiti.reduce((s,e)=>s+e.tot,0))}
 // Data del punteggio; nella sfida del giorno, dove è sempre oggi, l'ora
-const quando=(q,ora)=>{const d=new Date(q),l=lang=='en'?'en-GB':'it-IT';return ora?T('ore ','at ')+d.toLocaleTimeString(l,{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString(l,{day:'numeric',month:'short',year:'numeric'})};
+const quando=(q,ora)=>{const d=new Date(q),l=lang=='en'?'en-GB':'it-IT';return ora?T('ore ','at ')+d.toLocaleTimeString(l,{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString(l,{day:'2-digit',month:'2-digit',year:'numeric'})};
 let ctab='G';
 async function apriClassifica(t=ctab){const og=era=='oggi',ex=extra();if(ex)t=tz();else if(![...'GEM'].some(z=>tz(z)==t&&!(og&&z=='G')))t=tz(og?'E':'G');ctab=t;document.querySelector('#cla .tab').hidden=!!ex;mode='home';homeView();mostra('cla');document.querySelectorAll('[data-c]').forEach(b=>{b.setAttribute('aria-pressed',tz(b.dataset.c)==t);b.hidden=og&&b.dataset.c=='G'});$('clt').textContent=T('Classifica','Leaderboard')+' · '+(ex?nomeMappa(ex):og?ANNO:1444);
  $('clr').textContent=T('Ogni partita: ','Each game: ')+REGOLA(t)+(t=='G'?T('. Uguale per tutti.','. Same for everyone.'):'.');
