@@ -62,7 +62,7 @@ test('partita completa, sicurezza e classifica', async () => {
   for (let n = 1; n < 5; n++) await G(a, { azione: 'turno', id: p.id, n, ...perfetto(p.paesi[n]), punti: 99999 });
   await assert.rejects(G(a, { azione: 'turno', id: p.id, n: 5, ...perfetto(0) }), err('turno_non_valido'));
   const cl = await come(b, "select * from classifica('E')");
-  assert.equal(cl.length, 1); assert.equal(cl[0].nick, 'Dendo Uno'); assert.equal(cl[0].io, false); assert.ok(cl[0].punti > 4900 && cl[0].punti <= 5000);
+  assert.equal(cl.length, 1); assert.equal(cl[0].nick, 'Dendo Uno'); assert.equal(cl[0].io, false); assert.ok(Math.abs(Date.now() - new Date(cl[0].quando)) < 6e4); assert.ok(cl[0].punti > 4900 && cl[0].punti <= 5000);
   // il client non può scrivere né leggere le partite altrui
   await assert.rejects(come(a, 'update partite set punti=5000'), /permission denied/);
   await assert.rejects(come(a, "insert into partite(utente,tipo,paesi) values($1,'E','{1,2,3,4,5}')", [a]), /permission denied/);

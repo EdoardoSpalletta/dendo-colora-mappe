@@ -202,12 +202,14 @@ async function registra(){$('eo').textContent='';$('fs').hidden=true;$('ec').hid
  else if(online.io.nick)salvato(g);
  else{$('eo').textContent='';$('ns').value='';$('fs').hidden=false}}
 function salvato(g){$('fs').hidden=true;$('eo').textContent=T('Punteggio salvato: ','Score saved: ')+(g.punti??esiti.reduce((s,e)=>s+e.tot,0))}
+// Data del punteggio; nella sfida del giorno, dove è sempre oggi, l'ora
+const quando=(q,ora)=>{const d=new Date(q),l=lang=='en'?'en-GB':'it-IT';return ora?T('ore ','at ')+d.toLocaleTimeString(l,{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString(l,{day:'numeric',month:'short',year:'numeric'})};
 let ctab='G';
 async function apriClassifica(t=ctab){const og=era=='oggi',ex=extra();if(ex)t=tz();else if(![...'GEM'].some(z=>tz(z)==t&&!(og&&z=='G')))t=tz(og?'E':'G');ctab=t;document.querySelector('#cla .tab').hidden=!!ex;mode='home';homeView();mostra('cla');document.querySelectorAll('[data-c]').forEach(b=>{b.setAttribute('aria-pressed',tz(b.dataset.c)==t);b.hidden=og&&b.dataset.c=='G'});$('clt').textContent=T('Classifica','Leaderboard')+' · '+(ex?nomeMappa(ex):og?ANNO:1444);
  $('clr').textContent=T('Ogni partita: ','Each game: ')+REGOLA(t)+(t=='G'?T('. Uguale per tutti.','. Same for everyone.'):'.');
  const l=$('cli'),dico=x=>{const p=document.createElement('p');p.textContent=x;l.replaceChildren(p)};dico(T('Carico…','Loading…'));
  try{const r=await online.classifica(t);if(ctab!=t)return;if(!r.length)return dico(T('Ancora nessuno. Puoi essere il primo!','Nobody yet. You could be the first!'));
-  l.replaceChildren(...r.map(x=>{const d=document.createElement('div');if(x.io)d.className='io';for(const[e,v]of[['b',x.posizione+'.'],['span',x.nick],['b',x.punti]]){const q=document.createElement(e);q.textContent=v;d.append(q)}return d}))}
+  l.replaceChildren(...r.map(x=>{const d=document.createElement('div');if(x.io)d.className='io';for(const[e,v]of[['b',x.posizione+'.'],['span',x.nick],['b',x.punti]]){const q=document.createElement(e);q.textContent=v;d.append(q);if(e=='span'&&x.quando){const o=document.createElement('i');o.textContent=quando(x.quando,t=='G');q.append(o)}}return d}))}
  catch(e){if(ctab==t)dico(errore(e))}}
 $('cl').onclick=()=>apriClassifica();$('ec').onclick=()=>apriClassifica(zona);$('cx').onclick=home;$('ca').onclick=()=>account();$('mG').onclick=()=>inizia('G');
 document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>apriClassifica(tz(b.dataset.c)));
