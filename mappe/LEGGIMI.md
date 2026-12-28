@@ -42,6 +42,7 @@ Su `<svg>`:
 | --- | --- |
 | `data-nome`, `data-en` | nome della mappa in italiano e in inglese (massimo 24 caratteri) |
 | `data-frase`, `data-frase-en` | frase nel menu (massimo 75 caratteri) |
+| `data-crediti`, `data-crediti-en` | fonte della mappa, sempre visibile in fondo al menu |
 | `data-colori="no"` | conta solo la sagoma, non il colore |
 
 Sulla forma o sul gruppo di un paese:

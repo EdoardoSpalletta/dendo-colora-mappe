@@ -71,6 +71,12 @@ Dal sito: Condividi > Aggiungi a schermata Home. Per l'App Store, su un Mac con 
 Le mappe sono SVG in `mappe/`. Per aggiungerne una basta metterci il file: avrà partite e classifica proprie. Guida: `mappe/LEGGIMI.md`.
 `npm run mappe` le converte (lo fa anche il rilascio, dentro `npm run aggiorna`).
 
+### Crediti
+
+Le mappe "Europa 1444+" e "Mondo 1444+" sono adattate da Europa Universalis IV, © Paradox Interactive, con il loro permesso informale.
+Progetto amatoriale non ufficiale, gratuito e senza pubblicità: non è affiliato, approvato o sponsorizzato da Paradox Interactive.
+Dettagli e licenze: `mappe/FONTI.md`. Senza un nuovo permesso il gioco deve restare gratuito e i crediti nel menu non vanno tolti.
+
 ## Come funziona
 
 - `www/punti.js` calcola i punti ed è lo stesso file sul server. Se lo modifichi:

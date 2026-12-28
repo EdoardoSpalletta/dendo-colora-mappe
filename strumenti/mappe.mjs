@@ -120,7 +120,7 @@ export function leggiSvg(testo, id) {
   visita(svg);
   for (const p of paesi.values()) if (!p.col) guai.push(`"${p.nome}" non ha un colore pieno`);
   if (paesi.size < 5) guai.push(`servono almeno 5 paesi con un nome, ne ho trovati ${paesi.size}`);
-  const info = { id, nome: at(svg, 'nome') ?? pulito(id.replaceAll('-', ' ')), en: at(svg, 'en'), frase: at(svg, 'frase'), fraseEn: at(svg, 'frase-en'), sagoma: at(svg, 'colori') === 'no' || undefined };
+  const info = { id, nome: at(svg, 'nome') ?? pulito(id.replaceAll('-', ' ')), en: at(svg, 'en'), frase: at(svg, 'frase'), fraseEn: at(svg, 'frase-en'), crediti: at(svg, 'crediti'), creditiEn: at(svg, 'crediti-en'), sagoma: at(svg, 'colori') === 'no' || undefined };
   for (const k of ['frase', 'fraseEn']) if (info[k]?.length > 75) guai.push(`la frase del menu supera i 75 caratteri (${info[k].length})`);
   if (info.nome.length > 24) guai.push('il nome della mappa supera i 24 caratteri');
   if (guai.length) throw new Error(`${id}.svg:\n  - ` + [...new Set(guai)].join('\n  - '));
