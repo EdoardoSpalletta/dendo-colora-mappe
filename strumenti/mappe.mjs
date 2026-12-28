@@ -190,7 +190,7 @@ export function converti(dir = 'mappe', www = 'www', dico = console.log) {
   controllaOrdine('oggi', nomi(www + '/map.json', r => r.o), oggi.paesi.map(p => p.n));
   for (const id in m) if (id !== '1444' && id !== 'oggi') controllaOrdine(id, nomi(`${www}/mappe/${id}.json`), m[id].paesi.map(p => p.n));
   writeFileSync(www + '/map.json', righe([...base.land.map(l => ({ land: [l] })), ...base.paesi, ...oggi.paesi.map(p => ({ o: 1, ...p }))]));
-  writeFileSync(www + '/acque.json', JSON.stringify(oggi.acque ?? {}) + '\n'); // solo da vedere: al server non serve
+  writeFileSync(www + '/acque.json', JSON.stringify({ ...oggi.acque, decori: oggi.decori }) + '\n'); // solo da vedere: al server non serve
   dico(`map.json: 1444 (${base.paesi.length} paesi), oggi (${oggi.paesi.length})`);
   if (!existsSync(www + '/mappe')) mkdirSync(www + '/mappe');
   for (const [id, { info, acque, monti, natura, decori, land, paesi }] of Object.entries(m)) if (id !== '1444' && id !== 'oggi') {

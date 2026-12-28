@@ -119,7 +119,8 @@ function base(){clampV();
  clear(px,PC);if(mode=='play'||mode=='res'){world(px);for(const s of strokes)stroke(px,s);if(live&&live.t!='l')stroke(px,live)}
  if(mode=='home'||mode=='atl'||mode=='end'){clear(qx,AC);world(qx);const l=mode=='end'?giro.map(i=>paesi[i]):paesi;
   for(const p of l){qx.fillStyle=p.col;qx.fill(p.via,'evenodd')}for(const p of l)contorno(qx,p,scuro(p.col,.45),cl(V.k/9,.5,1.8));
-  id(qx);qx.globalCompositeOperation='destination-in';qx.drawImage(LC,0,0);id(bx);bx.drawImage(AC,0,0);if(bello){acqua(bx);id(bx)}if(bello&&terre[era].decori)decora(bx,terre[era].decori,sx,sy,V.k,W,H,D)}
+  id(qx);qx.globalCompositeOperation='destination-in';qx.drawImage(LC,0,0);id(bx);bx.drawImage(AC,0,0);if(bello){acqua(bx);id(bx)}}
+ if(terre[era].decori)decora(bx,terre[era].decori,sx,sy,V.k,W,H,D,!bello);
  if(mode=='res'){const p=paesi[giro[n]],giusto=c=>{world(c);c.fillStyle='#000';c.fill(p.via,'evenodd')};
   tinta(bx,PC,RED);clear(qx,AC);giusto(qx);tinta(bx,AC,MISS);
   id(qx);qx.globalCompositeOperation='destination-in';qx.drawImage(PC,0,0);tinta(bx,AC,p.col);contorno(bx,p,inv?'#fbf8e6':'#0f2b38',2)}}
@@ -253,7 +254,7 @@ addEventListener('keydown',e=>{if(mode!='play'||!$('pick').hidden||e.target.tagN
 const sigla=t=>{let h=2166136261;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619);return(h>>>0).toString(16).padStart(8,'0').slice(0,4)};
 async function start(s){size();await carica().catch(()=>{});paintDendo();showCol();tavola();lingua();
  try{const[testo,l,,acque]=await Promise.all([fetch('map.json').then(r=>{if(!r.ok)throw 0;return r.text()}),fetch('mappe/elenco.json').then(r=>{if(!r.ok)throw 0;return r.json()}),prendi(EPOCA.E),fetch('acque.json').then(r=>r.json()).catch(()=>null)]);
-  const m=leggiMappa(JSON.parse(testo));preparaMappa('1444',m,m.paesi);terre.oggi=terre[1444];preparaMappa('oggi',m,m.oggi);if(acque)terre.oggi.acque=corsi(acque);elenco=l;
+  const m=leggiMappa(JSON.parse(testo));preparaMappa('1444',m,m.paesi);terre.oggi=terre[1444];preparaMappa('oggi',m,m.oggi);if(acque){terre.oggi.acque=corsi(acque);terre.oggi.decori=acque.decori}elenco=l;
   const e0=s?.era||store.get('era');usaMappa(e0=='oggi'?e0:EPOCA.E);if(aggiunte().some(x=>x.id==e0))await apriMappa(e0).catch(()=>{});if(s?.giro?.length&&s.era)await prendi(s.era).catch(()=>{});
   paintDendo();$('ver').textContent='v'+VERSIONE+(BUILD?'.'+BUILD:'')+' · '+T('mappa ','map ')+sigla(testo+EPOCA.E+tutti[EPOCA.E].map(p=>p.n+p.col+p.r.map(q=>q.p.length)).join());$('msg').textContent=''}
  catch{$('msg').textContent=T('La mappa non si è caricata. Ricarica la pagina.','The map did not load. Reload the page.');return}

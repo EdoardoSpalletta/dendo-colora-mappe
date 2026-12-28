@@ -1,4 +1,4 @@
-// Atlante e menu: clima delle terre senza paesi, onde e piccoli sprite. Durante la partita non si disegna niente di tutto questo.
+// Clima delle terre senza paesi (atlante e menu), onde e piccoli sprite. In partita si vede solo il mare.
 const K = '#2b2320';
 // Ogni sprite: tavolozza e disegno, un carattere = un pixel, "." = vuoto, "K" = contorno
 export const SPRITE = {
@@ -322,6 +322,18 @@ KbKKKKKKKKKKKbbbK
 .KbbbbbbbbbbbbbK.
 ..KkkkkkkkkkkkK..
 ...KKKKKKKKKKK...`],
+  nave: [{ r: '#d8472f', b: '#2f74c8', y: '#f7c934', w: '#ffffff', d: '#8f2c1e', g: '#57616b' }, `
+..KKK.............
+..KwK..KKKKKKKKK..
+.KKwKKKKrrrKbbbK..
+.KwwwwKKrrrKbbbK..
+.KwKwKKKKKKKKKKKK.
+.KwwwwKbbbKyyyKrrK
+.KwKwKKbbbKyyyKrrK
+KKKKKKKKKKKKKKKKKK
+KrrrrrrrrrrrrrrrrK
+.KddddddddddddddK.
+..KKKKKKKKKKKKKK..`],
   balena: [{ b: '#4a7fa5', d: '#33607f', w: '#dcecf2', a: '#bfe6f2' }, `
 ....a.a.a.........
 .....aaa..........
@@ -417,10 +429,12 @@ export function trama(cx, nome, inv, D) {
   return fatte[k] = cx.createPattern(c, 'repeat');
 }
 // Sprite: prima quelli con più spazio; compaiono avvicinandosi e non si toccano mai
-export function decora(cx, decori, sx, sy, k, W, H, D) {
+const MARINI = ['veliero', 'galea', 'sambuco', 'giunca', 'nave', 'balena', 'delfino', 'pesce', 'serpente', 'polpo'];
+// In partita solo quelli del mare: sulla terra darebbero fastidio e indizi
+export function decora(cx, decori, sx, sy, k, W, H, D, soloMare) {
   const messi = []; cx.setTransform(1, 0, 0, 1, 0, 0); cx.imageSmoothingEnabled = false;
   for (const [n, X, Y, r] of decori) {
-    if (!SPRITE[n]) continue;
+    if (!SPRITE[n] || soloMare && !MARINI.includes(n)) continue;
     const s = sprite(n), g = Math.min(k < 2.2 ? 1 : k < 7 ? 2 : 3, Math.floor(r * k * 2 / Math.max(s.w, s.h) / 1.05)); if (g < 1) continue;
     const w = s.w * g, h = s.h * g, x = sx(X) - w / 2, y = sy(Y) - h / 2, m = 34;
     if (messi.some(q => x < q[0] + q[2] + m && x + w + m > q[0] && y < q[1] + q[3] + m && y + h + m > q[1])) continue;
