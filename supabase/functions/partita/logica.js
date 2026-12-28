@@ -1,5 +1,5 @@
 // Regole della partita online, senza dipendenze da Supabase (così si prova con node --test).
-import { calcola, scegli } from './punti.js';
+import { calcola, mappaSfida, scegli } from './punti.js';
 
 export class Errore extends Error {}
 const no = c => { throw new Errore(c); };
@@ -21,26 +21,32 @@ export function controllaTurno(t) {
   return { tratti, colore: t.colore.toLowerCase(), aiuto: t.aiuto === true };
 }
 
-// Tipi: E Europa, M Mondo, G sfida del giorno (1444); OE e OM con i paesi di oggi; X:nome per le mappe aggiunte
-async function atlante(mappa, tipo) {
+// Tipi: G sfida del giorno; E e M la mappa 1444 di prima (non più nel menu, valgono le partite già iniziate); OE e OM con i paesi di oggi; X:nome per le mappe aggiunte
+async function atlante(mappa, tipo, giorno) {
+  if (tipo === 'G' && mappaSfida(giorno) !== '1444') tipo = 'X:' + mappaSfida(giorno);
   if (['E', 'M', 'G'].includes(tipo)) return { land: mappa.land, paesi: mappa.paesi, sagoma: false };
   if (['OE', 'OM'].includes(tipo)) return { land: mappa.land, paesi: mappa.oggi, sagoma: true };
   const id = /^X:([a-z0-9-]{1,30})$/.exec(tipo)?.[1], m = id && await mappa.extra?.(id);
   return m ? { land: m.land, paesi: m.paesi, sagoma: !!m.info?.sagoma } : no('tipo_non_valido');
 }
-const fuori = p => ({ id: p.id, tipo: p.tipo, paesi: p.paesi, fatti: p.fatti, turni: p.turni, punti: p.punti });
+// "mappa" dice al gioco su quale mappa si gioca la sfida
+const testo = g => g instanceof Date ? new Date(g - g.getTimezoneOffset() * 6e4).toISOString().slice(0, 10) : g;
+const fuori = p => ({ id: p.id, tipo: p.tipo, ...(p.tipo === 'G' && { mappa: mappaSfida(testo(p.giorno)) }), paesi: p.paesi, fatti: p.fatti, turni: p.turni, punti: p.punti });
 
 export async function gestisci(corpo, utente, db, mappa) {
   if (corpo?.azione === 'inizia') {
     const { tipo } = corpo;
     if (typeof tipo !== 'string') no('tipo_non_valido');
-    const A = await atlante(mappa, tipo);
     if (tipo === 'G') {
-      const giorno = await db.oggi(), gia = await db.partitaDelGiorno(utente, giorno);
+      const giorno = await db.oggi();
+      // Un gioco non aggiornato mostrerebbe i paesi sbagliati
+      if (mappaSfida(giorno) !== '1444' && !corpo.mappe) no('versione_vecchia');
+      const A = await atlante(mappa, tipo, giorno), gia = await db.partitaDelGiorno(utente, giorno);
       if (gia) return gia.fine ? no('gia_giocata') : fuori(gia); // si riprende da dove si era
-      const paesi = await db.sfida(giorno, scegli(mappa.paesi, 'M'));
+      const paesi = await db.sfida(giorno, scegli(A.paesi, 'M'));
       return fuori(await db.nuova({ utente, tipo, giorno, paesi }));
     }
+    const A = await atlante(mappa, tipo);
     if (await db.partiteUltimaOra(utente) >= LIMITI.partiteOra) no('troppe_partite');
     return fuori(await db.nuova({ utente, tipo, paesi: scegli(A.paesi, tipo[0] === 'X' ? 'M' : tipo.at(-1)) }));
   }
@@ -48,7 +54,7 @@ export async function gestisci(corpo, utente, db, mappa) {
     if (!UUID.test(corpo.id ?? '')) no('partita_non_trovata');
     const p = await db.trova(corpo.id, utente) ?? no('partita_non_trovata');
     if (p.fine || corpo.n !== p.fatti) no('turno_non_valido');
-    const t = controllaTurno(corpo), i = p.paesi[p.fatti], A = await atlante(mappa, p.tipo);
+    const t = controllaTurno(corpo), i = p.paesi[p.fatti], A = await atlante(mappa, p.tipo, testo(p.giorno));
     if (!A.paesi[i]) no('partita_non_trovata');
     const e = calcola(A.land, A.paesi[i], t.tratti, t.colore, t.aiuto, A.sagoma);
     const turni = [...p.turni, { i, tot: e.tot, ps: e.ps, pc: e.pc, mio: t.colore, aiuto: t.aiuto }], fatti = p.fatti + 1;

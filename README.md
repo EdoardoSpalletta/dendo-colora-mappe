@@ -73,7 +73,7 @@ Le mappe sono SVG in `mappe/`. Per aggiungerne una basta metterci il file: avrà
 
 ### Crediti
 
-Le mappe "Europa 1444+" e "Mondo 1444+" sono adattate da Europa Universalis IV, © Paradox Interactive, con il loro permesso informale.
+Le mappe "Europa 1444" e "Mondo 1444" sono adattate da Europa Universalis IV, © Paradox Interactive, con il loro permesso informale.
 Progetto amatoriale non ufficiale, gratuito e senza pubblicità: non è affiliato, approvato o sponsorizzato da Paradox Interactive.
 Dettagli e licenze: `mappe/FONTI.md`. Senza un nuovo permesso il gioco deve restare gratuito e i crediti nel menu non vanno tolti.
 
@@ -83,6 +83,7 @@ Dettagli e licenze: `mappe/FONTI.md`. Senza un nuovo permesso il gioco deve rest
   `npm run sincronizza`, poi rilancia `functions deploy`. `map.json` nasce dagli SVG in `mappe/`: il rilascio lo carica nel bucket `dati`.
 - Il server sceglie i paesi, riceve i tratti disegnati e ricalcola il punteggio, un turno alla volta.
   Il client non può scrivere nelle tabelle.
+- La sfida del giorno usa la mappa europa-1444 a partire dalla data `SFIDA_DAL` in `www/punti.js`; prima usava la vecchia.
 - La sfida del giorno è uguale per tutti, si gioca una volta e cambia a mezzanotte (ora italiana).
 - L'ospite anonimo nasce alla prima partita online. Compare in classifica solo quando sceglie un nickname,
   anche a fine partita: valgono pure le partite già giocate.
@@ -103,4 +104,4 @@ Dettagli e licenze: `mappe/FONTI.md`. Senza un nuovo permesso il gioco deve rest
 
 ## Fonti
 
-Geografia: Natural Earth (pubblico dominio); circondari tedeschi da Eurostat/GISCO, © EuroGeographics per i confini amministrativi. Carattere: Jersey 15 (licenza OFL). I confini del 1444 sono approssimati.
+Geografia: Natural Earth (pubblico dominio); circondari tedeschi da Eurostat/GISCO, © EuroGeographics per i confini amministrativi. Carattere: Jersey 15 (licenza OFL), con 6 e 9 ridisegnati da `strumenti/cifre.py`. I confini del 1444 sono approssimati.

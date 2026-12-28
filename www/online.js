@@ -34,9 +34,9 @@ export async function impostaNick(nick) {
   await ospite();
   return io.nick = ok(await sb.rpc('imposta_nick', { p_nick: nick }));
 }
-export const inizia = async tipo => { await ospite(); return chiama({ azione: 'inizia', tipo }); };
+export const inizia = async tipo => { await ospite(); return chiama({ azione: 'inizia', tipo, mappe: 1 }); };
 // I paesi della sfida di oggi, per chi l'ha già finita: servono per rigiocarla senza punteggio
-export const paesiSfida = async () => ok(await sb.from('partite').select('paesi').eq('tipo', 'G').not('fine', 'is', null).order('giorno', { ascending: false }).limit(1).maybeSingle())?.paesi ?? null;
+export const paesiSfida = async () => ok(await sb.from('partite').select('paesi,giorno').eq('tipo', 'G').not('fine', 'is', null).order('giorno', { ascending: false }).limit(1).maybeSingle());
 export const turno = (id, n, tratti, colore, aiuto) => chiama({ azione: 'turno', id, n, tratti, colore, aiuto });
 export const classifica = async tipo => ok(await sb.rpc('classifica', { p_tipo: tipo }));
 export const mieiNumeri = async () => ok(await sb.rpc('miei_numeri'));

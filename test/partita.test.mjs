@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { apri } from './backend.mjs';
 import { gestisci } from '../supabase/functions/partita/logica.js';
-import { calcola, leggiMappa, scegli, semplifica } from '../www/punti.js';
+import { calcola, leggiMappa, mappaSfida, SFIDA_DAL, scegli, semplifica } from '../www/punti.js';
 import { controllaOrdine, converti, leggiSvg } from '../strumenti/mappe.mjs';
 import { mkdtempSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -129,4 +129,21 @@ test('mappe aggiunte: partita e classifica proprie', async () => {
   for (let n = 0; n < 5; n++) { const q = m.paesi[p.paesi[n]]; await G({ azione: 'turno', id: p.id, n, colore: q.col, tratti: q.r.map(r => ({ t: 'l', r: 0, p: [...r.p] })) }); }
   const c = await come(a, "select * from classifica('X:terre-di-prova')"); assert.equal(c.length, 1); assert.ok(c[0].punti > 4000);
   assert.equal((await come(a, "select * from classifica('E')")).length, 0);
+});
+const nuove = Object.fromEntries(['europa-1444', 'mondo-1444'].map(id => [id, leggiMappa(JSON.parse(readFileSync(`www/mappe/${id}.json`, 'utf8')))]));
+test('sfida del giorno: dal cambio usa la mappa nuova, prima la vecchia', async () => {
+  const { db, utente } = await apri(), a = await utente(), M = { ...mappa, extra: async id => nuove[id] ?? null };
+  assert.equal(mappaSfida('2026-12-28'), '1444'); assert.equal(mappaSfida(SFIDA_DAL), 'europa-1444');
+  for (const [giorno, id] of [['2026-12-27', '1444'], ['2027-01-15', 'europa-1444']]) {
+    const D = { ...db, oggi: async () => giorno }, G = c => gestisci(c, a, D, M), m = id === '1444' ? mappa : nuove[id];
+    if (id !== '1444') await assert.rejects(G({ azione: 'inizia', tipo: 'G' }), err('versione_vecchia'));
+    const p = await G({ azione: 'inizia', tipo: 'G', mappe: 1 }); assert.equal(p.mappa, id);
+    for (let n = 0; n < 5; n++) { const q = m.paesi[p.paesi[n]], r = await G({ azione: 'turno', id: p.id, n, colore: q.col, tratti: q.r.slice(0, 390).map(r => ({ t: 'l', r: 0, p: [...r.p] })) }); assert.ok(r.tot > 900, q.n + ' ' + r.tot); if (n === 1) assert.equal((await G({ azione: 'inizia', tipo: 'G', mappe: 1 })).mappa, id); }
+  }
+});
+test('mappe del 1444: capitali dentro il loro paese', () => {
+  const dentro = (R, [x, y]) => R.reduce((d, { p }) => { for (let i = 0; i + 3 < p.length; i += 2) if (p[i + 1] > y !== p[i + 3] > y && x < (p[i + 2] - p[i]) * (y - p[i + 1]) / (p[i + 3] - p[i + 1]) + p[i]) d = !d; return d; }, false);
+  for (const id in nuove) for (const p of nuove[id].paesi) assert.ok(dentro(p.r, p.c), `${id}: ${p.n} (${p.cap})`);
+  const cap = n => nuove['mondo-1444'].paesi.find(p => p.n === n)?.cap; assert.equal(cap('Moscovia'), 'Mosca'); assert.equal(cap('Aztechi'), 'Tenochtitlán'); assert.equal(cap('Irochesi'), undefined);
+  assert.ok(nuove['europa-1444'].paesi.filter(p => p.d < 4 && !p.cap).length < 5);
 });

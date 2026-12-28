@@ -7,6 +7,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <style>
 @font-face{font-family:"Jersey 15";font-weight:400 700;font-display:swap;src:url(font/jersey-15-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2212}
+/* 6 e 9 ridisegnati (strumenti/cifre.py): quelli del font si leggevano come un 8 */
+@font-face{font-family:"Jersey 15";font-weight:400 700;font-display:swap;src:url(font/dendo-cifre.woff2) format('woff2');unicode-range:U+0036,U+0039}
 @font-face{font-family:"Jersey 15";font-weight:400 700;font-display:swap;src:url(font/jersey-15-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02FF,U+1E00-1EFF}
 :root{color-scheme:light;--sea:#1c7fa0;--deep:#0e4a63;--ink:#0f2b38;--paper:#fff;--red:#e53d24;--sun:#ffd23d;--b:env(safe-area-inset-bottom,0px);--t:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;min-width:0}
@@ -41,13 +43,14 @@ img{image-rendering:pixelated;display:block;width:100%}
 @media(max-height:820px){.on:not([hidden])~#atl,.on:not([hidden])~#lng{min-height:50px}}.menu button{min-height:52px}
 .extra #mE{display:none}.extra #mM{grid-column:1/-1}#mpl{display:grid;gap:10px}#mpl [aria-pressed=true]{background:var(--sun)}
 #eo3{max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 10px}
-.era{display:inline-grid;grid-auto-flow:column;grid-auto-columns:auto;margin-top:10px;border:3px solid var(--ink)}.era button{min-height:44px;min-width:96px;border:0;background:#24485a;color:#fff}.era [aria-pressed=true]{background:var(--sun);color:var(--ink)}
+.era{display:inline-grid;grid-auto-flow:column;grid-auto-columns:auto;margin-top:10px;border:3px solid var(--ink)}.era button{min-height:46px;min-width:84px;font-size:24px;border:0;background:#24485a;color:#fff}.era [aria-pressed=true]{background:var(--sun);color:var(--ink)}
 #ver,#cred{grid-column:1/-1;font-size:15px;color:#bcdbe6}#cred{font:12px/1.35 system-ui,sans-serif;max-width:62ch;margin-inline:auto}#msg:empty{display:none}#msg a{color:var(--sun);font-weight:700;display:inline-block;padding:10px}
 .oggi .sc,.oggi #swb{display:none}.oggi .two{grid-template-columns:1fr}
+#eo3{font-size:20px!important}#oro{min-width:60px!important;display:grid;place-items:center;padding:0;border-inline:3px solid var(--ink)!important;background:#fff!important}#oro svg{width:34px;height:34px;display:block}#oro g{transform-origin:8.5px 8.5px;transition:transform .7s cubic-bezier(.3,.9,.4,1)}.or{transform:rotate(-60deg)}.mi{transform:rotate(60deg)}.anni .or{transform:rotate(660deg)}.anni .mi{transform:rotate(1140deg)}@media(prefers-reduced-motion:reduce){#oro g{transition:none}}
 .pila{display:inline-grid;justify-items:center}#home p.pila,#home h1.pila{display:grid}.pila>span{grid-area:1/1}.via{visibility:hidden}.menu .pila>span,.menu small{white-space:nowrap}.menu small{overflow:hidden;text-overflow:ellipsis}.menu small.pila{display:grid;justify-content:center}.menu button{padding-inline:6px}@media(max-width:350px){.menu small{font-size:15px}}.menu button:disabled{opacity:.45;cursor:default}
 </style>
 <section id="home">
- <div class="hd"><h1>Dendo colora mappe</h1><div class="era" role="group" aria-label="Anno"><button data-era="1444">1444</button><button data-era="oggi" id="eo2"></button><button id="eo3" hidden></button></div><p>È il 1444 e qualcuno ha cancellato i confini. Ridipingili a memoria.</p></div>
+ <div class="hd"><h1>Dendo colora mappe</h1><div class="era" role="group" aria-label="Anno"><button data-era="1444">1444</button><button id="oro"><svg viewBox="0 0 17 17" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0f2b38" d="M5 0h7v1h2v1h1v1h1v2h1v7h-1v2h-1v1h-1v1h-2v1H5v-1H3v-1H2v-1H1v-2H0V5h1V3h1V2h1V1h2z"/><path fill="#fff" d="M5 1h7v1h2v1h1v2h1v7h-1v2h-1v1h-2v1H5v-1H3v-1H2v-2H1V5h1V3h1V2h2z"/><path fill="#0f2b38" d="M8 2h1v1H8zM8 14h1v1H8zM2 8h1v1H2zM14 8h1v1h-1z"/><g class="or"><path fill="#0f2b38" d="M8 5h1v4H8z"/></g><g class="mi"><path fill="#e53d24" d="M8 4h1v5H8z"/></g><path fill="#0f2b38" d="M8 8h1v1H8z"/></svg></button><button data-era="oggi" id="eo2"></button><button id="eo3" hidden></button></div><p>È il 1444 e qualcuno ha cancellato i confini. Ridipingili a memoria.</p></div>
  <div id="hero"></div>
  <div class="menu">
   <button class="go" id="mE"><span>Europa</span><small id="rE">5 paesi</small></button>
@@ -136,7 +139,7 @@ img{image-rendering:pixelated;display:block;width:100%}
  <div class="row"><button id="eh" style="flex:1;background:#d9e8ee">Menu</button><button class="go" id="ea" style="flex:1">Rigioca</button></div>
 </section>
 <style>
-.tab{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tab button{padding:0 6px}.tab [aria-pressed=true]{background:var(--sun)}
+.tab{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tab button{padding:0 6px}.due{grid-template-columns:1fr 1fr}.tab[hidden]{display:none}.tab [aria-pressed=true]{background:var(--sun)}
 #cli{max-height:46vh;overflow:auto;border:2px solid var(--ink)}#cli div{display:grid;grid-template-columns:3.2em 1fr auto;gap:8px;padding:9px 12px;border-bottom:1px solid #0f2b3822}#cli div.io{background:var(--sun);font-weight:700}#cli p{padding:18px 12px}#cli span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sheet input[type=text],.sheet input[type=email]{font:20px "Jersey 15",monospace;height:48px;border:3px solid var(--ink);padding:0 12px;width:100%;color:var(--ink);background:#fff;-webkit-user-select:text;user-select:text}
 .sheet form{display:grid;grid-template-columns:1fr auto;gap:8px}.sheet form label{grid-column:1/-1;font-weight:700}.sheet .av{min-height:1.4em;color:#b92a18}.lk{background:none!important;border:0!important;box-shadow:none!important;text-decoration:underline;padding:0 6px!important;font-weight:400!important}
@@ -153,7 +156,7 @@ img{image-rendering:pixelated;display:block;width:100%}
  <div class="row" style="flex-wrap:wrap;gap:0 10px"><button class="lk" id="am"></button><button class="lk" id="ae"></button><button class="lk" id="ad"></button><button class="lk" id="ap">Privacy</button></div>
  <button class="go" id="ach">Chiudi</button></section>
 <section class="sheet" id="mp" hidden><h2 id="mpt">Altre mappe</h2><div id="mpl"></div><button class="go" id="mpx">Chiudi</button></section>
-<section class="sheet" id="at" hidden><div class="row"><div class="sw" id="aw" style="width:56px;height:56px;margin:0"></div><div><h2 id="an">Tocca un paese</h2><p id="ac">Trascina per spostarti, pizzica o usa la rotella per lo zoom.</p></div></div><button class="go" id="ax">Chiudi l’atlante</button></section>
+<section class="sheet" id="at" hidden><div class="tab due" id="atz"><button data-at="E"></button><button data-at="M"></button></div><div class="row"><div class="sw" id="aw" style="width:56px;height:56px;margin:0"></div><div><h2 id="an">Tocca un paese</h2><p id="ac">Trascina per spostarti, pizzica o usa la rotella per lo zoom.</p></div></div><button class="go" id="ax">Chiudi l’atlante</button></section>
 
 <script src="lib/supabase.js"></script>
 <script src="lib/aggiorna.js"></script>

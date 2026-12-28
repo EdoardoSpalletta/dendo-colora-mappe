@@ -1,6 +1,7 @@
 # Le mappe del gioco
 
-Ogni mappa è un file SVG in questa cartella. `1444.svg` e `oggi.svg` sono le due mappe principali; ogni altro file
+Ogni mappa è un file SVG in questa cartella. `europa-1444.svg`, `mondo-1444.svg` e `oggi.svg` sono le
+mappe del menu; `1444.svg` è quella di prima e serve solo alle partite già iniziate. Ogni altro file
 compare nel gioco sotto **Altre**, con partite e classifica sue.
 
 ## Aggiungere una mappa
@@ -42,6 +43,7 @@ Su `<svg>`:
 | --- | --- |
 | `data-nome`, `data-en` | nome della mappa in italiano e in inglese (massimo 24 caratteri) |
 | `data-frase`, `data-frase-en` | frase nel menu (massimo 75 caratteri) |
+| `data-sabbia` | contorno (`x,y x,y …`) in cui la terra senza paesi diventa sabbia nel menu e nell'atlante |
 | `data-crediti`, `data-crediti-en` | fonte della mappa, sempre visibile in fondo al menu |
 | `data-colori="no"` | conta solo la sagoma, non il colore |
 
