@@ -43,7 +43,6 @@ Su `<svg>`:
 | --- | --- |
 | `data-nome`, `data-en` | nome della mappa in italiano e in inglese (massimo 24 caratteri) |
 | `data-frase`, `data-frase-en` | frase nel menu (massimo 75 caratteri) |
-| `data-sabbia` | contorno (`x,y x,y …`) in cui la terra senza paesi diventa sabbia nel menu e nell'atlante |
 | `data-crediti`, `data-crediti-en` | fonte della mappa: si apre toccando la riga in fondo al menu, quando la mappa è scelta |
 | `data-crediti-breve`, `data-crediti-breve-en` | la stessa cosa in una riga, massimo 70 caratteri |
 | `data-colori="no"` | conta solo la sagoma, non il colore |
@@ -66,5 +65,7 @@ Hanno `data-unita="50"`: le coordinate sono già quelle del gioco e vengono copi
 - Se allarghi un paese, restringi il vicino: qui le sovrapposizioni non si tolgono da sole.
 - In Inkscape non cambiare dimensioni della pagina o `viewBox`.
 - Un tracciato chiamato `monti` è una zona invalicabile: si vede sempre come montagna, non si colora e non conta nei punti.
+- `natura-<clima>` colora le terre vuote nel menu e nell'atlante, mai in partita. Climi: `deserto`, `outback`, `savana`, `prateria`, `foresta`, `giungla`, `taiga`, `neve`.
+- `decoro-<sprite>-<numero>` è un cerchio (`circle`): lo sprite sta al centro e compare quando il cerchio è abbastanza grande sullo schermo. Gli sprite sono in `www/natura.js`.
 - `data-centro` è la posizione della capitale, `data-zona` vale `E` (Europa) o `M` (Mondo).
 - `www/map.json` e `www/mappe/` sono generati: non modificarli a mano.
