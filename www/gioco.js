@@ -56,8 +56,8 @@ $('lng').onclick=()=>{lang=T('en','it');store.set('lang',lang);lingua()};
 const tz=z=>extra()?'X:'+era:z=='G'?z:era=='oggi'?'O'+z:'X:'+EPOCA[z],modo=()=>zona=='X:'+EPOCA.E?'E':zona[0]=='X'?'M':zona.at(-1);
 function usaMappa(e){era=e;paesi=tutti[e];[land,terra]=terre[e]||terre[1444];scelto=null}
 function cambiaEra(e){usaMappa(e=='1444'?EPOCA.E:e);store.set('era',e);lingua();paintDendo();homeView()}
-// Fiumi (1 = grandi, 2 = si vedono avvicinandosi) e laghi: solo da vedere, non cambiano i punti
-const corsi=a=>({laghi:via((a.laghi??[]).map(ring)),fiumi:Object.entries(a.fiumi??{}).map(([k,R])=>{const o=new Path2D;for(const l of R)for(let i=0,x=0,y=0;i<l.length;i+=2){x+=l[i]/50;y+=l[i+1]/50;i?o.lineTo(x,y):o.moveTo(x,y)}return[+k,o]})});
+// Laghi: solo da vedere, non cambiano i punti
+const corsi=a=>via((a.laghi??[]).map(ring));
 function preparaMappa(e,m,l){for(const p of l){p.via=via(p.r);if(p.en)EN[p.n]??=p.en;if(p.cen)EN[p.cap]??=p.cen}tutti[e]=l;terre[e]=[m.land,terre[e]?.[1]||via(m.coste)];if(m.monti.length)terre[e].monti=via(m.monti);if(m.info?.acque)terre[e].acque=corsi(m.info.acque);const n=e!='oggi'&&m.info?.natura;if(n){terre[e].natura=Object.entries(n).filter(([z])=>CLIMI[z]).map(([z,R])=>[z,via(R.map(ring))]);terre[e].decori=m.info.decori??[]}}
 // Le mappe si scaricano solo quando servono
 async function prendi(e){if(tutti[e])return;const r=await fetch('mappe/'+e+'.json');if(!r.ok)throw 0;const m=leggiMappa(JSON.parse(await r.text()));preparaMappa(e,m,m.paesi)}
@@ -126,8 +126,7 @@ function base(){clampV();
 // Stella a pixel sulla capitale del paese toccato nell'atlante
 const STELLA=['....#....','....#....','...###...','#########','.#######.','..#####..','..#####..','.###.###.','.#.....#.'];
 function stella(x,y){cx.setTransform(D,0,0,D,Math.round((x-9)*D),Math.round((y-9)*D));for(const[c,b]of[['#0f2b38',2],['#ffcf3f',0]]){cx.fillStyle=c;STELLA.forEach((r,j)=>[...r].forEach((q,i)=>{if(q=='#')cx.fillRect(i*2-b,j*2-b,2+2*b,2+2*b)}))}}
-function acqua(c){const a=terre[era]?.acque;if(!a)return;world(c);c.lineJoin=c.lineCap='round';const colori=mode=='atl'||mode=='home';for(const[k,p]of a.fiumi)if(k==1||V.k>=2.6){const l=cl(V.k*(k==1?.16:.1),k==1?.7:.6,k==1?3.2:2);if(colori&&V.k>=2){c.strokeStyle='#0e4a63';c.globalAlpha=.45;c.lineWidth=(l+1.4)/V.k;c.stroke(p);c.globalAlpha=1}c.strokeStyle=colori?'#6cc6e4':inv?'#a9d3df':'#2b86a8';c.lineWidth=l/V.k;c.stroke(p)}
- c.fillStyle=SEA;c.fill(a.laghi);c.strokeStyle=DEEP;c.lineWidth=cl(V.k/9,.4,1.2)/V.k;c.stroke(a.laghi)}
+function acqua(c){const a=terre[era]?.acque;if(!a)return;world(c);c.lineJoin='round';c.fillStyle=SEA;c.fill(a);c.strokeStyle=DEEP;c.lineWidth=cl(V.k/9,.4,1.2)/V.k;c.stroke(a)}
 function draw(){requestAnimationFrame(draw);if(!dirty||!terra)return;const full=dirty>1;dirty=0;if(full)base();
  id(cx);cx.drawImage(BC,0,0);if(mode=='res'||mode=='end')acqua(cx);
  if(mode=='atl'&&scelto){contorno(cx,scelto,'#0f2b38',5);contorno(cx,scelto,'#fff',2.2);if(scelto.cap)stella(sx(scelto.c[0]),sy(scelto.c[1]))}

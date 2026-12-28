@@ -39,6 +39,6 @@ Le forme sono state estratte con [eu4-svg-map](https://github.com/primislas/eu4-
 
 Costruite da dati geografici aperti (Natural Earth, Eurostat).
 
-## Fiumi e laghi
+## Laghi
 
 Natural Earth (pubblico dominio), in tutte le mappe. Per il 1444 sono adattati alla forma della mappa usando le città come riferimento.
