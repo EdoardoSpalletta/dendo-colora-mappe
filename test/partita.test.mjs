@@ -158,6 +158,7 @@ test('montagne: colorarle non cambia il punteggio e nessun paese ci finisce dent
     const m = nuove[id]; assert.ok(m.monti.length > 3);
     for (const p of m.paesi) { const r = calcola(m.land, p, p.r.map(r => ({ t: 'l', r: 0, p: [...r.p] })), p.col, false); assert.ok(r.tot > 950, `${id} ${p.n} ${r.tot}`); }
   }
+  assert.ok(nuove['mondo-1444'].vuoti.length > 3);
   const m = nuove['europa-1444'], h = m.paesi.find(p => p.n === 'Ungheria'), t = h.r.map(r => ({ t: 'l', r: 0, p: [...r.p] })), sopra = m.monti.filter(r => r.b[0] > h.b[0] && r.b[2] < h.b[2] + 6 && r.b[1] > h.b[1] - 3 && r.b[3] < h.b[3] + 3).map(r => ({ t: 'l', r: 0, p: [...r.p] }));
   assert.ok(sopra.length); const a = calcola(m.land, h, t, h.col, false), b = calcola(m.land, h, [...t, ...sopra], h.col, false), c = calcola(m.coste, h, [...t, ...sopra], h.col, false);
   assert.ok(Math.abs(a.iou - b.iou) < .01, a.iou + ' ' + b.iou); assert.ok(c.iou < b.iou);

@@ -15,16 +15,16 @@ export function ring(e) {
 }
 
 export function leggiMappa(righe) {
-  const land = [], monti = [], paesi = [], oggi = []; let info = null; // paesi: 1444 (o la mappa aggiunta), oggi: confini attuali
+  const land = [], monti = [], paesi = [], oggi = []; let info = null, vuoti = []; // paesi: 1444 (o la mappa aggiunta), oggi: confini attuali
   for (const o of righe) {
-    if (o.mappa) { info = { ...o.mappa, natura: o.natura, decori: o.decori, acque: o.acque }; monti.push(...(o.monti ?? []).map(ring)); continue; }
+    if (o.mappa) { info = { ...o.mappa, natura: o.natura, decori: o.decori, acque: o.acque }; monti.push(...(o.monti ?? []).map(ring)); vuoti = Object.entries(o.vuoti ?? {}).map(([z, R]) => [z, R.map(ring)]); continue; }
     if (o.land) { land.push(...o.land.map(ring)); continue; }
     const r = o.p.map(ring), b = [...r[0].b];
     for (const q of r) { b[0] = Math.min(b[0], q.b[0]); b[1] = Math.min(b[1], q.b[1]); b[2] = Math.max(b[2], q.b[2]); b[3] = Math.max(b[3], q.b[3]); }
     (o.o ? oggi : paesi).push({ ...o, r, b });
   }
-  // Le montagne invalicabili sono buchi nella terra che conta: colorarle non dà e non toglie punti
-  return { land: [...land, ...monti], coste: land, monti, paesi, oggi, info };
+  // Montagne e altre terre invalicabili sono buchi nella terra che conta: colorarle non dà e non toglie punti
+  return { land: [...land, ...monti, ...vuoti.flatMap(v => v[1])], coste: land, monti, vuoti, paesi, oggi, info };
 }
 
 // Riempie anelli su una griglia (pari-dispari: i mari interni restano buchi)

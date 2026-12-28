@@ -58,7 +58,7 @@ function usaMappa(e){era=e;paesi=tutti[e];[land,terra]=terre[e]||terre[1444];sce
 function cambiaEra(e){usaMappa(e=='1444'?EPOCA.E:e);store.set('era',e);lingua();paintDendo();homeView()}
 // Laghi: solo da vedere, non cambiano i punti
 const corsi=a=>via((a.laghi??[]).map(ring));
-function preparaMappa(e,m,l){for(const p of l){p.via=via(p.r);if(p.en)EN[p.n]??=p.en;if(p.cen)EN[p.cap]??=p.cen}tutti[e]=l;terre[e]=[m.land,terre[e]?.[1]||via(m.coste)];if(m.monti.length)terre[e].monti=via(m.monti);if(m.info?.acque)terre[e].acque=corsi(m.info.acque);const n=e!='oggi'&&m.info?.natura;if(n){terre[e].natura=Object.entries(n).filter(([z])=>CLIMI[z]).map(([z,R])=>[z,via(R.map(ring))]);terre[e].decori=m.info.decori??[]}}
+function preparaMappa(e,m,l){for(const p of l){p.via=via(p.r);if(p.en)EN[p.n]??=p.en;if(p.cen)EN[p.cap]??=p.cen}tutti[e]=l;terre[e]=[m.land,terre[e]?.[1]||via(m.coste)];if(m.monti.length)terre[e].monti=via(m.monti);terre[e].vuoti=(m.vuoti??[]).filter(([z])=>CLIMI[z]).map(([z,R])=>[z,via(R)]);if(m.info?.acque)terre[e].acque=corsi(m.info.acque);const n=e!='oggi'&&m.info?.natura;if(n){terre[e].natura=Object.entries(n).filter(([z])=>CLIMI[z]).map(([z,R])=>[z,via(R.map(ring))]);terre[e].decori=m.info.decori??[]}}
 // Le mappe si scaricano solo quando servono
 async function prendi(e){if(tutti[e])return;const r=await fetch('mappe/'+e+'.json');if(!r.ok)throw 0;const m=leggiMappa(JSON.parse(await r.text()));preparaMappa(e,m,m.paesi)}
 const NOMAP=()=>T('La mappa non si è caricata.','The map did not load.');
@@ -100,7 +100,7 @@ function tavola(){[SEA,FOAM,DEEP,LAND,LSH,MISS]=TAV[+inv];$('inv').setAttribute(
 $('gira').onclick=()=>{gira=!gira;store.set('gira',+gira);ribalta()};ribalta();
 $('inv').onclick=()=>{inv=!inv;store.set('inv',+inv);tavola()};
 const id=c=>{c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over'};
-// Montagne da cartone animato, nel menu e nell'atlante. In partita non si vedono, ma restano fuori dal punteggio
+// Montagne da cartone animato, nel menu e nell'atlante. Come le altre terre invalicabili si vedono anche in partita: il colore non ci si ferma e non contano nei punti
 const MONTE=[['#b3a798','#8d8073','#ffffff','#5d5249'],['#5b5148','#3f3831','#a99f94','#c9bfae']];let rocce=null;
 function roccia(c){const[a,b,l]=MONTE[+inv],t=document.createElement('canvas'),n=t.width=t.height=Math.round(28*D),x=t.getContext('2d');x.scale(n/28,n/28);x.fillStyle=a;x.fillRect(0,0,28,28);
  // due cime innevate, a scalini come il resto del gioco; il disegno si ripete senza giunture
@@ -110,11 +110,12 @@ function roccia(c){const[a,b,l]=MONTE[+inv],t=document.createElement('canvas'),n
 function tinta(c,m,col,dx=0){clear(tx,TC);tx.drawImage(m,dx*D,dx*D);tx.globalCompositeOperation='source-in';tx.fillStyle=col;tx.fillRect(0,0,TC.width,TC.height);tx.globalCompositeOperation='destination-in';tx.drawImage(LC,0,0);id(c);c.drawImage(TC,0,0)}
 function contorno(c,p,col,l){world(c);c.lineJoin='round';c.strokeStyle=col;c.lineWidth=l/V.k;c.stroke(p.via)}
 function base(){clampV();
- clear(lx,LC);world(lx);lx.fillStyle='#000';lx.fill(terra,'evenodd');const bello=mode=='atl'||mode=='home',vette=terre[era]?.monti;if(vette&&mode=='res'){lx.globalCompositeOperation='destination-out';lx.fill(vette,'evenodd');lx.globalCompositeOperation='source-over'}
+ clear(lx,LC);world(lx);lx.fillStyle='#000';lx.fill(terra,'evenodd');const bello=mode=='atl'||mode=='home',vette=terre[era]?.monti,vuoti=terre[era]?.vuoti??[];if(!bello){lx.globalCompositeOperation='destination-out';for(const v of[vette,...vuoti.map(v=>v[1])])if(v)lx.fill(v,'evenodd');lx.globalCompositeOperation='source-over'}
  id(bx);bx.fillStyle=SEA;bx.fillRect(0,0,BC.width,BC.height);const sposta=t=>{t.setTransform(new DOMMatrix([1,0,0,1,Math.round(W/2*D-V.x*V.k*D),Math.round(H/2*D-V.y*V.k*D)]));return t};bx.fillStyle=sposta(trama(bx,'mare',inv,D));bx.fillRect(0,0,BC.width,BC.height);world(bx);bx.lineJoin='round';bx.strokeStyle=FOAM;bx.globalAlpha=.55;bx.lineWidth=7/V.k;bx.stroke(terra);bx.globalAlpha=1;
  bx.translate(0,3/V.k);bx.fillStyle=DEEP;bx.fill(terra,'evenodd');world(bx);bx.fillStyle=LAND;bx.fill(terra,'evenodd');bx.strokeStyle=DEEP;bx.lineWidth=1/V.k;bx.stroke(terra);
- if(bello&&terre[era].natura){bx.save();world(bx);bx.clip(terra,'evenodd');for(const[z,v]of terre[era].natura){bx.save();world(bx);bx.clip(v,'evenodd');id(bx);bx.fillStyle=sposta(trama(bx,z,inv,D));bx.fillRect(0,0,BC.width,BC.height);bx.restore()}bx.restore()}
- if(bello&&vette){if(rocce?.k!=inv+'|'+D)roccia(bx);rocce.setTransform(new DOMMatrix([1,0,0,1,Math.round(W/2*D-V.x*V.k*D),Math.round(H/2*D-V.y*V.k*D)]));id(bx);bx.save();world(bx);bx.clip(vette,'evenodd');id(bx);bx.fillStyle=rocce;bx.fillRect(0,0,BC.width,BC.height);bx.restore();
+ const zone=bello?terre[era].natura:vuoti;if(zone?.length){bx.save();world(bx);bx.clip(terra,'evenodd');for(const[z,v]of zone){bx.save();world(bx);bx.clip(v,'evenodd');id(bx);bx.fillStyle=sposta(trama(bx,z,inv,D));bx.fillRect(0,0,BC.width,BC.height);bx.restore()}bx.restore()}
+ if(!bello)for(const[,v]of vuoti){world(bx);bx.strokeStyle=DEEP;bx.globalAlpha=.35;bx.lineWidth=1.2/V.k;bx.stroke(v);bx.globalAlpha=1}
+ if(vette){if(rocce?.k!=inv+'|'+D)roccia(bx);rocce.setTransform(new DOMMatrix([1,0,0,1,Math.round(W/2*D-V.x*V.k*D),Math.round(H/2*D-V.y*V.k*D)]));id(bx);bx.save();world(bx);bx.clip(vette,'evenodd');id(bx);bx.fillStyle=rocce;bx.fillRect(0,0,BC.width,BC.height);bx.restore();
   world(bx);bx.strokeStyle=MONTE[+inv][3];bx.lineWidth=cl(V.k/9,.5,1.4)/V.k;bx.stroke(vette)}
  clear(px,PC);if(mode=='play'||mode=='res'){world(px);for(const s of strokes)stroke(px,s);if(live&&live.t!='l')stroke(px,live)}
  if(mode=='home'||mode=='atl'||mode=='end'){clear(qx,AC);world(qx);const l=mode=='end'?giro.map(i=>paesi[i]):paesi;

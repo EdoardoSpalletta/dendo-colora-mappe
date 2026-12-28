@@ -97,7 +97,7 @@ export function leggiSvg(testo, id) {
   const guai = [], doc = new DOMParser({ onError: (l, m) => { if (l !== 'warning') throw new Error(`${id}.svg non è un SVG valido: ${m}`); } }).parseFromString(testo, 'image/svg+xml');
   const svg = doc.documentElement, css = stili(doc), at = (e, k) => e.getAttribute('data-' + k) || undefined;
   const gia = svg.getAttribute('data-unita') === String(U); // mappe del gioco: coordinate già pronte, si copiano esatte
-  const paesi = new Map(), terra = [], vette = [], natura = {}, decori = [], laghi = [];
+  const paesi = new Map(), terra = [], vette = [], natura = {}, decori = [], laghi = [], vuoti = {};
   const visita = (e, saltato) => {
     if (e.nodeType !== 1 || saltato || ['defs', 'clipPath', 'mask', 'symbol', 'pattern', 'marker', 'text', 'metadata'].includes(e.nodeName)) return;
     if (proprieta(e, 'display', css) === 'none') return;
@@ -110,8 +110,9 @@ export function leggiSvg(testo, id) {
     if (nome && RISERVATI.test(nome)) return;
     const R = anelli(e); if (!R.length) return;
     // Solo per bellezza, nell'atlante: natura-giungla = clima di una zona vuota, decoro-cammello-1 = uno sprite dentro quel cerchio
-    const abb = /^(natura|decoro|laghi)-([a-z0-9]+)/.exec(e.getAttribute('id') ?? '');
+    const abb = /^(natura|decoro|laghi|vuoto)-([a-z0-9]+)/.exec(e.getAttribute('id') ?? '');
     if (abb?.[1] === 'natura') { (natura[abb[2]] ??= []).push(...R); return; }
+    if (abb?.[1] === 'vuoto') { (vuoti[abb[2]] ??= []).push(...R); return; }
     if (abb?.[1] === 'laghi') { laghi.push(...R); return; }
     if (abb) { const q = R[0], xs = q.map(p => p[0]), ys = q.map(p => p[1]), l = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]; decori.push([abb[2], (l[0] + l[1]) / 2, (l[2] + l[3]) / 2, (l[1] - l[0]) / 2]); return; }
     const regola = eredita(e, 'fill-rule', css) === 'evenodd' ? 'evenodd' : 'nonzero';
@@ -162,7 +163,8 @@ export function leggiSvg(testo, id) {
   const nat = Object.fromEntries(Object.entries(natura).map(([z, R]) => [z, codici(R.map(porta))]));
   const dec = decori.map(([n, x, y, r]) => { const [[a, b], [c]] = porta([[x, y], [x + r, y]]); return [n, a, b, c - a].map(v => typeof v === 'string' ? v : +(v / U).toFixed(2)); }).sort((a, b) => b[3] - a[3]);
   const acque = laghi.length ? { laghi: codici(laghi.map(porta)) } : undefined;
-  return { info, acque, monti: codici(M), ...(Object.keys(nat).length && { natura: nat }), ...(dec.length && { decori: dec }), land: T.map(codifica).filter(e => e.length >= 6), paesi: voci.map(v => v.o) };
+  const vuo = Object.fromEntries(Object.entries(vuoti).map(([z, R]) => [z, codici(R.map(porta))]));
+  return { info, acque, ...(Object.keys(vuo).length && { vuoti: vuo }), monti: codici(M), ...(Object.keys(nat).length && { natura: nat }), ...(dec.length && { decori: dec }), land: T.map(codifica).filter(e => e.length >= 6), paesi: voci.map(v => v.o) };
 }
 
 // Le partite salvate ricordano la posizione dei paesi: rinominare e aggiungere in fondo si può, spostare o togliere no
@@ -193,8 +195,8 @@ export function converti(dir = 'mappe', www = 'www', dico = console.log) {
   writeFileSync(www + '/acque.json', JSON.stringify({ ...oggi.acque, decori: oggi.decori }) + '\n'); // solo da vedere: al server non serve
   dico(`map.json: 1444 (${base.paesi.length} paesi), oggi (${oggi.paesi.length})`);
   if (!existsSync(www + '/mappe')) mkdirSync(www + '/mappe');
-  for (const [id, { info, acque, monti, natura, decori, land, paesi }] of Object.entries(m)) if (id !== '1444' && id !== 'oggi') {
-    writeFileSync(`${www}/mappe/${id}.json`, righe([{ mappa: info, ...(monti.length && { monti }), natura, decori, acque }, ...land.map(l => ({ land: [l] })), ...paesi])); elenco.push(info); dico(`mappe/${id}.json: ${info.nome} (${paesi.length} paesi)`);
+  for (const [id, { info, acque, vuoti, monti, natura, decori, land, paesi }] of Object.entries(m)) if (id !== '1444' && id !== 'oggi') {
+    writeFileSync(`${www}/mappe/${id}.json`, righe([{ mappa: info, ...(monti.length && { monti }), natura, decori, acque, vuoti }, ...land.map(l => ({ land: [l] })), ...paesi])); elenco.push(info); dico(`mappe/${id}.json: ${info.nome} (${paesi.length} paesi)`);
   }
   writeFileSync(www + '/mappe/elenco.json', righe(elenco).replace('[\n\n]', '[]'));
 }
