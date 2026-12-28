@@ -44,7 +44,8 @@ Su `<svg>`:
 | `data-nome`, `data-en` | nome della mappa in italiano e in inglese (massimo 24 caratteri) |
 | `data-frase`, `data-frase-en` | frase nel menu (massimo 75 caratteri) |
 | `data-sabbia` | contorno (`x,y x,y …`) in cui la terra senza paesi diventa sabbia nel menu e nell'atlante |
-| `data-crediti`, `data-crediti-en` | fonte della mappa, sempre visibile in fondo al menu |
+| `data-crediti`, `data-crediti-en` | fonte della mappa: si apre toccando la riga in fondo al menu, quando la mappa è scelta |
+| `data-crediti-breve`, `data-crediti-breve-en` | la stessa cosa in una riga, massimo 70 caratteri |
 | `data-colori="no"` | conta solo la sagoma, non il colore |
 
 Sulla forma o sul gruppo di un paese:
