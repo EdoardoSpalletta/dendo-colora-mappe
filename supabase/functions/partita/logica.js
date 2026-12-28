@@ -43,12 +43,12 @@ export async function gestisci(corpo, utente, db, mappa) {
       if (mappaSfida(giorno) !== '1444' && !corpo.mappe) no('versione_vecchia');
       const A = await atlante(mappa, tipo, giorno), gia = await db.partitaDelGiorno(utente, giorno);
       if (gia) return gia.fine ? no('gia_giocata') : fuori(gia); // si riprende da dove si era
-      const paesi = await db.sfida(giorno, scegli(A.paesi, 'M'));
+      const paesi = await db.sfida(giorno, scegli(A.paesi, tipo));
       return fuori(await db.nuova({ utente, tipo, giorno, paesi }));
     }
     const A = await atlante(mappa, tipo);
     if (await db.partiteUltimaOra(utente) >= LIMITI.partiteOra) no('troppe_partite');
-    return fuori(await db.nuova({ utente, tipo, paesi: scegli(A.paesi, tipo[0] === 'X' ? 'M' : tipo.at(-1)) }));
+    return fuori(await db.nuova({ utente, tipo, paesi: scegli(A.paesi, tipo) }));
   }
   if (corpo?.azione === 'turno') {
     if (!UUID.test(corpo.id ?? '')) no('partita_non_trovata');

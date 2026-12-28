@@ -132,15 +132,16 @@ export function semplifica(p, tol) {
 // La sfida del giorno: dal giorno del cambio usa la mappa nuova; quelle di prima restano sulla vecchia
 export const SFIDA_DAL = '2026-12-28', mappaSfida = giorno => String(giorno).slice(0, 10) >= SFIDA_DAL ? 'mondo-1444' : '1444';
 
-// 5 paesi: 2 facili, 2 medi, 1 difficile
+// Quanti paesi facili, medi e difficili escono in una partita: 5 in tutto, in quest'ordine
+export const mix = tipo => ['E', 'OE', 'X:europa-1444'].includes(tipo) ? [1, 2, 2] : [2, 2, 1];
 export function scegli(paesi, tipo, caso = Math.random) {
-  const out = [];
-  for (const [d, q] of [[1, 2], [2, 2], [3, 1]]) {
-    const a = paesi.map((_, i) => i).filter(i => paesi[i].d === d && (tipo !== 'E' || paesi[i].z === 'E'));
-    for (let j = 0; j < q && a.length; j++) out.push(a.splice(Math.floor(caso() * a.length), 1)[0]);
+  const out = [], soloE = tipo === 'E' || tipo === 'OE', q = mix(tipo);
+  for (const d of [1, 2, 3]) {
+    const a = paesi.map((_, i) => i).filter(i => paesi[i].d === d && (!soloE || paesi[i].z === 'E'));
+    for (let j = 0; j < q[d - 1] && a.length; j++) out.push(a.splice(Math.floor(caso() * a.length), 1)[0]);
   }
   // Mappe senza abbastanza paesi di una difficoltà: si completa con gli altri
-  const altri = paesi.map((_, i) => i).filter(i => !out.includes(i) && (tipo !== 'E' || paesi[i].z === 'E'));
+  const altri = paesi.map((_, i) => i).filter(i => !out.includes(i) && (!soloE || paesi[i].z === 'E'));
   while (out.length < 5 && altri.length) out.push(altri.splice(Math.floor(caso() * altri.length), 1)[0]);
   return out;
 }

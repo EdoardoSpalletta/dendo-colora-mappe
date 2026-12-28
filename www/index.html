@@ -66,7 +66,7 @@ img{image-rendering:pixelated;display:block;width:100%}
 
 <style>
 #top{position:fixed;z-index:3;top:calc(8px + var(--t));left:8px;right:8px;display:flex;gap:8px;align-items:flex-start;pointer-events:none}
-#top>*{pointer-events:auto}
+#top>*{pointer-events:auto}#top h2{display:flex;align-items:center;justify-content:space-between;gap:10px}#td{flex:none;font:400 18px/1 "Jersey 15",monospace;padding:4px 8px;color:#0f2b38;background:#8fd694}#td[data-d="2"]{background:var(--sun)}#td[data-d="3"]{background:var(--red);color:#fff}
 .card{background:var(--ink);color:#fff;padding:9px 14px 10px;flex:1;max-width:440px}
 .card h2{font-size:32px}.card p{font-size:17px}
 .sq{width:48px;padding:0;display:grid;place-items:center;flex:none}
@@ -79,7 +79,7 @@ img{image-rendering:pixelated;display:block;width:100%}
 #size{flex:1;accent-color:var(--sun);height:44px;margin:0 8px}
 #bar label{color:#fff;font-size:17px;padding-left:4px}
 </style>
-<div id="top" hidden><div class="card"><h2 id="tn"></h2><p id="ti"></p></div><button class="sq" id="quit" aria-label="Torna al menu"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+<div id="top" hidden><div class="card"><h2><span id="tn"></span><i id="td"></i></h2><p id="ti"></p></div><button class="sq" id="quit" aria-label="Torna al menu"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
 <div id="zm" hidden><button class="sq" id="gira" aria-pressed="false" aria-label="Ribalta Dendo dall’altro lato"><svg viewBox="0 0 24 24"><path stroke-dasharray="3 3" d="M12 3v18"/><path d="M9 7v10H3z"/><path fill="currentColor" d="M15 7v10h6z"/></svg></button><button class="sq" id="inv" aria-pressed="false" aria-label="Inverti i colori della mappa"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path fill="currentColor" d="M12 4h8v16h-8z"/></svg></button><button class="sq" id="zi" aria-label="Ingrandisci"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="sq" id="zo" aria-label="Rimpicciolisci"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button class="sq" id="zw" aria-label="Tutto il mondo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/></svg></button></div>
 <div id="bar" hidden>
  <div><label for="size">Pennello</label><input type="range" id="size" min="3" max="60" value="18"><button id="hint">Aiuto −100</button></div>
@@ -146,7 +146,7 @@ img{image-rendering:pixelated;display:block;width:100%}
 </style>
 <section class="sheet" id="cla" hidden><h2 id="clt">Classifica</h2>
  <div class="tab"><button data-c="G"></button><button data-c="E"></button><button data-c="M"></button></div>
- <div id="cli" aria-live="polite"></div>
+ <p id="clr"></p><div id="cli" aria-live="polite"></div>
  <div class="row"><button id="ca" style="flex:1">Account</button><button class="go" id="cx" style="flex:1">Chiudi</button></div></section>
 <section class="sheet" id="acc" hidden><h2 id="act">Il tuo account</h2><p id="aci"></p>
  <form id="fn"><label for="nk"></label><input type="text" id="nk" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="go">OK</button></form>

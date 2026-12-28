@@ -148,3 +148,7 @@ test('mappe del 1444: capitali dentro il loro paese', () => {
   const cap = n => nuove['mondo-1444'].paesi.find(p => p.n === n)?.cap; assert.equal(cap('Moscovia'), 'Mosca'); assert.equal(cap('Aztechi'), 'Tenochtitlán'); assert.equal(cap('Irochesi'), undefined);
   assert.ok(nuove['europa-1444'].paesi.filter(p => p.d < 4 && !p.cap).length < 5);
 });
+test('difficoltà: 1-2-2 in Europa, 2-2-1 nel mondo e nella sfida', () => {
+  const G = (l, t) => { for (let i = 0; i < 300; i++) { const q = scegli(l, t); assert.equal(new Set(q).size, 5); assert.equal(q.map(j => l[j].d).join(''), /E$|europa/.test(t) ? '12233' : '11223'); if (t === 'OE') assert.ok(q.every(j => l[j].z === 'E')); } };
+  G(nuove['europa-1444'].paesi, 'X:europa-1444'); G(nuove['mondo-1444'].paesi, 'X:mondo-1444'); G(nuove['mondo-1444'].paesi, 'G'); G(mappa.oggi, 'OE'); G(mappa.oggi, 'OM');
+});

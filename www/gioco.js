@@ -1,4 +1,4 @@
-import { leggiMappa, calcola, semplifica, scegli, mappaSfida } from './punti.js';
+import { leggiMappa, calcola, semplifica, scegli, mix, mappaSfida } from './punti.js';
 import * as online from './online.js';
 import { battuta, finale } from './frasi.js';
 import { VERSIONE, BUILD } from './versione.js';
@@ -146,12 +146,15 @@ async function inizia(z){if(!land.length||avvio)return;
   try{if(z=='G')await coda;g=await Promise.race([online.inizia(tz(z)),new Promise((_,no)=>setTimeout(()=>no(new Error('rete')),8000))])}
   catch(e){if(z=='G'){if(e.message=='gia_giocata')ripeti=await online.paesiSfida().catch(()=>null);if(!ripeti){avvio=false;avviso(errore(e));return}}}}
  if(z=='G')m=g?g.mappa??'1444':mappaSfida(ripeti.giorno);zona=tz(z);try{await prendi(m)}catch{avvio=false;avviso(NOMAP());return}usaMappa(m);paintDendo();
- avvio=false;avviso('');coda=Promise.resolve();gara=g?{id:g.id,ok:true}:null;prova=!!ripeti;giro=g?g.paesi:ripeti?.paesi||scegli(paesi,info()?'M':z);
+ avvio=false;avviso('');coda=Promise.resolve();gara=g?{id:g.id,ok:true}:null;prova=!!ripeti;giro=g?g.paesi:ripeti?.paesi||scegli(paesi,zona);
  esiti=g?g.turni.map(t=>({...t})):[];n=esiti.length;turno()}
 const avviso=t=>{$('msg').textContent=t;$('eo').textContent=t};
 function turno(){mode='play';strokes=[];aiuto=false;live=null;const og=sago();hsv=og?[7,.84,.9]:[200,.05,.9];$('hint').disabled=false;schermo();pickOpen(!og);if(og)paintDendo();
  fit(inquadra(),90,200,1);if(!n)$('ti').textContent=prova?T('Allenamento: questa volta i punti non contano.','Practice: points don’t count this time.'):T('Riempi tutta l’area: il bordo da solo non basta.','Fill the whole area: the outline alone is not enough.')}
-function schermo(){const p=paesi[giro[n]];mostra('top','bar');$('tn').textContent=N(p.n);$('ti').textContent=T('Paese ','Country ')+(n+1)+T(' di 5 · ',' of 5 · ')+esiti.reduce((s,e)=>s+e.tot,0)+T(' punti',' points');setTool(tool);showCol();dirty=2}
+const GRADO=d=>[['Facile','Easy'],['Medio','Medium'],['Difficile','Hard']].map(x=>T(...x))[Math.min(d,3)-1];
+// "2 facili, 2 medi, 1 difficile": la regola della modalità, scritta sotto i tasti della classifica
+const REGOLA=t=>{const[a,b,c]=mix(t),q=(n,s,p)=>n+' '+(n==1?s:p);return T(q(a,'facile','facili')+', '+q(b,'medio','medi')+', '+q(c,'difficile','difficili'),`${a} easy, ${b} medium, ${c} hard`)};
+function schermo(){const p=paesi[giro[n]];mostra('top','bar');$('tn').textContent=N(p.n);$('td').textContent=GRADO(p.d);$('td').dataset.d=p.d;$('ti').textContent=T('Paese ','Country ')+(n+1)+T(' di 5 · ',' of 5 · ')+esiti.reduce((s,e)=>s+e.tot,0)+T(' punti',' points');setTool(tool);showCol();dirty=2}
 function setTool(t){tool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool==t));$('size').disabled=t=='l'||t=='h';cv.style.cursor=t=='h'?'grab':'crosshair'}
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
 $('undo').onclick=()=>{strokes.pop();dirty=2};
@@ -176,7 +179,7 @@ document.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>prendi(EPOCA[b.d
 function atlante(){mode='atl';$('atz').hidden=!antico();document.querySelectorAll('[data-at]').forEach(b=>{b.setAttribute('aria-pressed',EPOCA[b.dataset.at]==era);b.textContent=b.dataset.at=='E'?T('Europa','Europe'):T('Mondo','World')});scelto=null;$('an').textContent=T('Tocca un paese','Tap a country');$('ac').textContent=T('Trascina per spostarti, pizzica o usa la rotella per lo zoom.','Drag to move, pinch or scroll to zoom.');$('aw').style.background='#d9e8ee';mostra('at');cv.style.cursor='pointer';fit(tutta(),10,$('at').offsetHeight,1)}
 $('zi').onclick=()=>zoom(W/2,H/2,1.6);$('zo').onclick=()=>zoom(W/2,H/2,1/1.6);$('zw').onclick=()=>fit(tutta(),mode=='atl'?10:90,170,1);
 $('ax').onclick=home;
-function tocca(x,y){id(cx);const X=wx(x),Y=wy(y);scelto=cx.isPointInPath(terra,X,Y,'evenodd')&&paesi.findLast(p=>cx.isPointInPath(p.via,X,Y,'evenodd'))||null;$('an').textContent=scelto?N(scelto.n):T('Qui niente','Nothing here');$('ac').textContent=scelto?scelto.cap?T('★ Capitale: ','★ Capital: ')+N(scelto.cap):paesi.some(p=>p.cap)?T('Nessuna capitale fissa','No fixed capital'):'':T('Questa zona non è tra i paesi del gioco.','This area is not one of the game’s countries.');$('aw').style.background=scelto?scelto.col:'#d9e8ee';dirty=Math.max(dirty,1);
+function tocca(x,y){id(cx);const X=wx(x),Y=wy(y);scelto=cx.isPointInPath(terra,X,Y,'evenodd')&&paesi.findLast(p=>cx.isPointInPath(p.via,X,Y,'evenodd'))||null;$('an').textContent=scelto?N(scelto.n):T('Qui niente','Nothing here');$('ac').textContent=scelto?scelto.cap?T('★ Capitale: ','★ Capital: ')+N(scelto.cap)+' · '+(scelto.d>3?T('non esce nelle partite','not used in games'):GRADO(scelto.d)):paesi.some(p=>p.cap)?T('Nessuna capitale fissa','No fixed capital'):'':T('Questa zona non è tra i paesi del gioco.','This area is not one of the game’s countries.');$('aw').style.background=scelto?scelto.col:'#d9e8ee';dirty=Math.max(dirty,1);
  if(scelto?.cap){const X=sx(scelto.c[0]),Y=sy(scelto.c[1]),b=H-$('at').offsetHeight;if(X<20||X>W-20||Y<20||Y>b-20){V.x=scelto.c[0];V.y=scelto.c[1]+(H-b)/2/V.k;dirty=2}}}
 
 /* ---------- online ---------- */
@@ -194,6 +197,7 @@ async function registra(){$('eo').textContent='';$('fs').hidden=true;$('ec').hid
 function salvato(g){$('fs').hidden=true;$('eo').textContent=T('Punteggio salvato: ','Score saved: ')+(g.punti??esiti.reduce((s,e)=>s+e.tot,0))}
 let ctab='G';
 async function apriClassifica(t=ctab){const og=era=='oggi',ex=extra();if(ex)t=tz();else if(![...'GEM'].some(z=>tz(z)==t&&!(og&&z=='G')))t=tz(og?'E':'G');ctab=t;document.querySelector('#cla .tab').hidden=!!ex;mode='home';homeView();mostra('cla');document.querySelectorAll('[data-c]').forEach(b=>{b.setAttribute('aria-pressed',tz(b.dataset.c)==t);b.hidden=og&&b.dataset.c=='G'});$('clt').textContent=T('Classifica','Leaderboard')+' · '+(ex?nomeMappa(ex):og?ANNO:1444);
+ $('clr').textContent=T('Ogni partita: ','Each game: ')+REGOLA(t)+(t=='G'?T('. Uguale per tutti.','. Same for everyone.'):'.');
  const l=$('cli'),dico=x=>{const p=document.createElement('p');p.textContent=x;l.replaceChildren(p)};dico(T('Carico…','Loading…'));
  try{const r=await online.classifica(t);if(ctab!=t)return;if(!r.length)return dico(T('Ancora nessuno. Puoi essere il primo!','Nobody yet. You could be the first!'));
   l.replaceChildren(...r.map(x=>{const d=document.createElement('div');if(x.io)d.className='io';for(const[e,v]of[['b',x.posizione+'.'],['span',x.nick],['b',x.punti]]){const q=document.createElement(e);q.textContent=v;d.append(q)}return d}))}
