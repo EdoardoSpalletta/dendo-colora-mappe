@@ -94,6 +94,7 @@ test('un disegno al limite resta veloce', () => {
 test('i file del gioco corrispondono agli SVG in mappe/', () => {
   const d = mkdtempSync(tmpdir() + '/dendo-'); converti('mappe', d, () => {});
   assert.equal(readFileSync(d + '/map.json', 'utf8'), readFileSync('www/map.json', 'utf8'), 'lancia npm run mappe');
+  assert.equal(readFileSync(d + '/acque.json', 'utf8'), readFileSync('www/acque.json', 'utf8'));
   assert.deepEqual(readdirSync(d + '/mappe'), readdirSync('www/mappe'));
   for (const f of readdirSync(d + '/mappe')) assert.equal(readFileSync(d + '/mappe/' + f, 'utf8'), readFileSync('www/mappe/' + f, 'utf8'));
 });

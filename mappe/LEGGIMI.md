@@ -66,6 +66,7 @@ Hanno `data-unita="50"`: le coordinate sono già quelle del gioco e vengono copi
 - In Inkscape non cambiare dimensioni della pagina o `viewBox`.
 - Un tracciato chiamato `monti` è una zona invalicabile: si vede come montagna nel menu e nell'atlante, e non conta nei punti.
 - `natura-<clima>` colora le terre vuote nel menu e nell'atlante, mai in partita. Climi: `deserto`, `outback`, `savana`, `prateria`, `foresta`, `giungla`, `taiga`, `neve`.
+- `fiumi-1` (grandi, sempre visibili) e `fiumi-2` (secondari, solo da vicino) sono linee; `laghi-1` sono forme piene. Si vedono e basta: non cambiano i punti.
 - `decoro-<sprite>-<numero>` è un cerchio (`circle`): lo sprite sta al centro e compare quando il cerchio è abbastanza grande sullo schermo. Gli sprite sono in `www/natura.js`.
 - `data-centro` è la posizione della capitale, `data-zona` vale `E` (Europa) o `M` (Mondo).
 - `www/map.json` e `www/mappe/` sono generati: non modificarli a mano.

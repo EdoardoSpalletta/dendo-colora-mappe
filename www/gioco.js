@@ -56,7 +56,9 @@ $('lng').onclick=()=>{lang=T('en','it');store.set('lang',lang);lingua()};
 const tz=z=>extra()?'X:'+era:z=='G'?z:era=='oggi'?'O'+z:'X:'+EPOCA[z],modo=()=>zona=='X:'+EPOCA.E?'E':zona[0]=='X'?'M':zona.at(-1);
 function usaMappa(e){era=e;paesi=tutti[e];[land,terra]=terre[e]||terre[1444];scelto=null}
 function cambiaEra(e){usaMappa(e=='1444'?EPOCA.E:e);store.set('era',e);lingua();paintDendo();homeView()}
-function preparaMappa(e,m,l){for(const p of l){p.via=via(p.r);if(p.en)EN[p.n]??=p.en;if(p.cen)EN[p.cap]??=p.cen}tutti[e]=l;terre[e]=[m.land,terre[e]?.[1]||via(m.coste)];if(m.monti.length)terre[e].monti=via(m.monti);const n=e!='oggi'&&m.info?.natura;if(n){terre[e].natura=Object.entries(n).filter(([z])=>CLIMI[z]).map(([z,R])=>[z,via(R.map(ring))]);terre[e].decori=m.info.decori??[]}}
+// Fiumi (1 = grandi, 2 = si vedono avvicinandosi) e laghi: solo da vedere, non cambiano i punti
+const corsi=a=>({laghi:via((a.laghi??[]).map(ring)),fiumi:Object.entries(a.fiumi??{}).map(([k,R])=>{const o=new Path2D;for(const l of R)for(let i=0,x=0,y=0;i<l.length;i+=2){x+=l[i]/50;y+=l[i+1]/50;i?o.lineTo(x,y):o.moveTo(x,y)}return[+k,o]})});
+function preparaMappa(e,m,l){for(const p of l){p.via=via(p.r);if(p.en)EN[p.n]??=p.en;if(p.cen)EN[p.cap]??=p.cen}tutti[e]=l;terre[e]=[m.land,terre[e]?.[1]||via(m.coste)];if(m.monti.length)terre[e].monti=via(m.monti);if(m.info?.acque)terre[e].acque=corsi(m.info.acque);const n=e!='oggi'&&m.info?.natura;if(n){terre[e].natura=Object.entries(n).filter(([z])=>CLIMI[z]).map(([z,R])=>[z,via(R.map(ring))]);terre[e].decori=m.info.decori??[]}}
 // Le mappe si scaricano solo quando servono
 async function prendi(e){if(tutti[e])return;const r=await fetch('mappe/'+e+'.json');if(!r.ok)throw 0;const m=leggiMappa(JSON.parse(await r.text()));preparaMappa(e,m,m.paesi)}
 const NOMAP=()=>T('La mappa non si è caricata.','The map did not load.');
@@ -117,17 +119,19 @@ function base(){clampV();
  clear(px,PC);if(mode=='play'||mode=='res'){world(px);for(const s of strokes)stroke(px,s);if(live&&live.t!='l')stroke(px,live)}
  if(mode=='home'||mode=='atl'||mode=='end'){clear(qx,AC);world(qx);const l=mode=='end'?giro.map(i=>paesi[i]):paesi;
   for(const p of l){qx.fillStyle=p.col;qx.fill(p.via,'evenodd')}for(const p of l)contorno(qx,p,scuro(p.col,.45),cl(V.k/9,.5,1.8));
-  id(qx);qx.globalCompositeOperation='destination-in';qx.drawImage(LC,0,0);id(bx);bx.drawImage(AC,0,0);if(bello&&terre[era].decori)decora(bx,terre[era].decori,sx,sy,V.k,W,H,D)}
+  id(qx);qx.globalCompositeOperation='destination-in';qx.drawImage(LC,0,0);id(bx);bx.drawImage(AC,0,0);if(bello){acqua(bx);id(bx)}if(bello&&terre[era].decori)decora(bx,terre[era].decori,sx,sy,V.k,W,H,D)}
  if(mode=='res'){const p=paesi[giro[n]],giusto=c=>{world(c);c.fillStyle='#000';c.fill(p.via,'evenodd')};
   tinta(bx,PC,RED);clear(qx,AC);giusto(qx);tinta(bx,AC,MISS);
   id(qx);qx.globalCompositeOperation='destination-in';qx.drawImage(PC,0,0);tinta(bx,AC,p.col);contorno(bx,p,inv?'#fbf8e6':'#0f2b38',2)}}
 // Stella a pixel sulla capitale del paese toccato nell'atlante
 const STELLA=['....#....','....#....','...###...','#########','.#######.','..#####..','..#####..','.###.###.','.#.....#.'];
 function stella(x,y){cx.setTransform(D,0,0,D,Math.round((x-9)*D),Math.round((y-9)*D));for(const[c,b]of[['#0f2b38',2],['#ffcf3f',0]]){cx.fillStyle=c;STELLA.forEach((r,j)=>[...r].forEach((q,i)=>{if(q=='#')cx.fillRect(i*2-b,j*2-b,2+2*b,2+2*b)}))}}
+function acqua(c){const a=terre[era]?.acque;if(!a)return;world(c);c.lineJoin=c.lineCap='round';const colori=mode=='atl'||mode=='home';for(const[k,p]of a.fiumi)if(k==1||V.k>=2.6){const l=cl(V.k*(k==1?.16:.1),k==1?.7:.6,k==1?3.2:2);if(colori&&V.k>=2){c.strokeStyle='#0e4a63';c.globalAlpha=.45;c.lineWidth=(l+1.4)/V.k;c.stroke(p);c.globalAlpha=1}c.strokeStyle=colori?'#6cc6e4':inv?'#a9d3df':'#2b86a8';c.lineWidth=l/V.k;c.stroke(p)}
+ c.fillStyle=SEA;c.fill(a.laghi);c.strokeStyle=DEEP;c.lineWidth=cl(V.k/9,.4,1.2)/V.k;c.stroke(a.laghi)}
 function draw(){requestAnimationFrame(draw);if(!dirty||!terra)return;const full=dirty>1;dirty=0;if(full)base();
- id(cx);cx.drawImage(BC,0,0);
+ id(cx);cx.drawImage(BC,0,0);if(mode=='res'||mode=='end')acqua(cx);
  if(mode=='atl'&&scelto){contorno(cx,scelto,'#0f2b38',5);contorno(cx,scelto,'#fff',2.2);if(scelto.cap)stella(sx(scelto.c[0]),sy(scelto.c[1]))}
- if(mode=='play'){tinta(cx,PC,scuro(hex(),.6),1.5);tinta(cx,PC,hex());
+ if(mode=='play'){tinta(cx,PC,scuro(hex(),.6),1.5);tinta(cx,PC,hex());acqua(cx);
   if(live?.t=='l'){world(cx);cx.strokeStyle=TAV[+inv][5];cx.lineWidth=3/V.k;cx.setLineDash([8/V.k,6/V.k]);cx.beginPath();for(let i=0;i<live.p.length;i+=2)cx.lineTo(live.p[i],live.p[i+1]);cx.stroke();cx.setLineDash([])}
   if(aiuto){const p=paesi[giro[n]];cx.setTransform(D,0,0,D,0,0);cx.fillStyle=RED;cx.strokeStyle='#fff';cx.lineWidth=3;cx.beginPath();cx.arc(sx(p.c[0]),sy(p.c[1]),8,0,7);cx.fill();cx.stroke()}}}
 
@@ -249,8 +253,8 @@ addEventListener('keydown',e=>{if(mode!='play'||!$('pick').hidden||e.target.tagN
 // Impronta della mappa: chi ha la stessa sigla gioca con gli stessi confini
 const sigla=t=>{let h=2166136261;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619);return(h>>>0).toString(16).padStart(8,'0').slice(0,4)};
 async function start(s){size();await carica().catch(()=>{});paintDendo();showCol();tavola();lingua();
- try{const[testo,l]=await Promise.all([fetch('map.json').then(r=>{if(!r.ok)throw 0;return r.text()}),fetch('mappe/elenco.json').then(r=>{if(!r.ok)throw 0;return r.json()}),prendi(EPOCA.E)]);
-  const m=leggiMappa(JSON.parse(testo));preparaMappa('1444',m,m.paesi);terre.oggi=terre[1444];preparaMappa('oggi',m,m.oggi);elenco=l;
+ try{const[testo,l,,acque]=await Promise.all([fetch('map.json').then(r=>{if(!r.ok)throw 0;return r.text()}),fetch('mappe/elenco.json').then(r=>{if(!r.ok)throw 0;return r.json()}),prendi(EPOCA.E),fetch('acque.json').then(r=>r.json()).catch(()=>null)]);
+  const m=leggiMappa(JSON.parse(testo));preparaMappa('1444',m,m.paesi);terre.oggi=terre[1444];preparaMappa('oggi',m,m.oggi);if(acque)terre.oggi.acque=corsi(acque);elenco=l;
   const e0=s?.era||store.get('era');usaMappa(e0=='oggi'?e0:EPOCA.E);if(aggiunte().some(x=>x.id==e0))await apriMappa(e0).catch(()=>{});if(s?.giro?.length&&s.era)await prendi(s.era).catch(()=>{});
   paintDendo();$('ver').textContent='v'+VERSIONE+(BUILD?'.'+BUILD:'')+' · '+T('mappa ','map ')+sigla(testo+EPOCA.E+tutti[EPOCA.E].map(p=>p.n+p.col+p.r.map(q=>q.p.length)).join());$('msg').textContent=''}
  catch{$('msg').textContent=T('La mappa non si è caricata. Ricarica la pagina.','The map did not load. Reload the page.');return}
