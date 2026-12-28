@@ -23,7 +23,7 @@ C'è anche la difficoltà **4**: il paese si vede nell'atlante ma non viene estr
 | Modalità | Paesi sulla mappa | Facili | Medi | Difficili | Mai estratti |
 |---|---|---|---|---|---|
 | Europa 1444 | 173 | 30 | 55 | 88 | 0 |
-| Mondo 1444 | 517 | 45 | 125 | 227 | 120 |
+| Mondo 1444 | 517 | 43 | 114 | 240 | 120 |
 | Sfida del giorno | come Mondo 1444 | | | | |
 | Europa di oggi | 38 | 16 | 12 | 10 | 0 |
 | Mondo di oggi | 175 | 38 | 81 | 56 | 0 |
@@ -45,6 +45,8 @@ Poi si ordinano dal punteggio più alto al più basso:
 |---|---|---|---|---|
 | Europa 1444 | i primi 30 | i 55 seguenti | gli altri | nessuno |
 | Mondo 1444 | i primi 45 | i 125 seguenti | gli altri | quelli sotto una superficie minima |
+
+In Mondo 1444 i paesi delle **Americhe** salgono poi di un livello: i facili diventano medi (Aztechi, Cusco) e i medi difficili.
 
 La stessa nazione può avere difficoltà diverse nelle due mappe. Il risultato è scritto nell'SVG, in `data-difficolta`, e lì si corregge.
 
