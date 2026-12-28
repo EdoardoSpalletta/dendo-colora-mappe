@@ -17,6 +17,9 @@ const info=()=>elenco.find(m=>m.id==era),antico=()=>era=='1444'||Object.values(E
 const sago=()=>era=='oggi'||!!info()?.sagoma,nomeMappa=m=>lang=='en'&&m.en||m.nome;
 const store={get(k){try{return localStorage.getItem('dendo.'+k)}catch{return null}},set(k,v){try{localStorage.setItem('dendo.'+k,v);return true}catch{return false}}};
 
+// Con la 1.22 le classifiche ripartono da zero: una volta sola si tolgono anche i record salvati qui
+if(store.get('stagione')!='2'){for(const z of['E','M','G','OE','OM'])try{localStorage.removeItem('dendo.best'+z)}catch{}store.set('stagione','2')}
+
 /* ---------- Dendo ---------- */
 const sp={},memo={};
 const carica=()=>Promise.all(Object.entries(SPR).map(async([k,u])=>{const i=new Image;i.src=u;await i.decode();const[c,q]=mk();c.width=i.width;c.height=i.height;q.drawImage(i,0,0);sp[k]=q.getImageData(0,0,c.width,c.height)}));
@@ -117,9 +120,12 @@ function base(){clampV();
  if(mode=='res'){const p=paesi[giro[n]],giusto=c=>{world(c);c.fillStyle='#000';c.fill(p.via,'evenodd')};
   tinta(bx,PC,RED);clear(qx,AC);giusto(qx);tinta(bx,AC,MISS);
   id(qx);qx.globalCompositeOperation='destination-in';qx.drawImage(PC,0,0);tinta(bx,AC,p.col);contorno(bx,p,inv?'#fbf8e6':'#0f2b38',2)}}
+// Stella a pixel sulla capitale del paese toccato nell'atlante
+const STELLA=['....#....','....#....','...###...','#########','.#######.','..#####..','..#####..','.###.###.','.#.....#.'];
+function stella(x,y){cx.setTransform(D,0,0,D,Math.round((x-9)*D),Math.round((y-9)*D));for(const[c,b]of[['#0f2b38',2],['#ffcf3f',0]]){cx.fillStyle=c;STELLA.forEach((r,j)=>[...r].forEach((q,i)=>{if(q=='#')cx.fillRect(i*2-b,j*2-b,2+2*b,2+2*b)}))}}
 function draw(){requestAnimationFrame(draw);if(!dirty||!terra)return;const full=dirty>1;dirty=0;if(full)base();
  id(cx);cx.drawImage(BC,0,0);
- if(mode=='atl'&&scelto){contorno(cx,scelto,'#0f2b38',5);contorno(cx,scelto,'#fff',2.2)}
+ if(mode=='atl'&&scelto){contorno(cx,scelto,'#0f2b38',5);contorno(cx,scelto,'#fff',2.2);if(scelto.cap)stella(sx(scelto.c[0]),sy(scelto.c[1]))}
  if(mode=='play'){tinta(cx,PC,scuro(hex(),.6),1.5);tinta(cx,PC,hex());
   if(live?.t=='l'){world(cx);cx.strokeStyle=TAV[+inv][5];cx.lineWidth=3/V.k;cx.setLineDash([8/V.k,6/V.k]);cx.beginPath();for(let i=0;i<live.p.length;i+=2)cx.lineTo(live.p[i],live.p[i+1]);cx.stroke();cx.setLineDash([])}
   if(aiuto){const p=paesi[giro[n]];cx.setTransform(D,0,0,D,0,0);cx.fillStyle=RED;cx.strokeStyle='#fff';cx.lineWidth=3;cx.beginPath();cx.arc(sx(p.c[0]),sy(p.c[1]),8,0,7);cx.fill();cx.stroke()}}}
@@ -170,7 +176,8 @@ document.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>prendi(EPOCA[b.d
 function atlante(){mode='atl';$('atz').hidden=!antico();document.querySelectorAll('[data-at]').forEach(b=>{b.setAttribute('aria-pressed',EPOCA[b.dataset.at]==era);b.textContent=b.dataset.at=='E'?T('Europa','Europe'):T('Mondo','World')});scelto=null;$('an').textContent=T('Tocca un paese','Tap a country');$('ac').textContent=T('Trascina per spostarti, pizzica o usa la rotella per lo zoom.','Drag to move, pinch or scroll to zoom.');$('aw').style.background='#d9e8ee';mostra('at');cv.style.cursor='pointer';fit(tutta(),10,$('at').offsetHeight,1)}
 $('zi').onclick=()=>zoom(W/2,H/2,1.6);$('zo').onclick=()=>zoom(W/2,H/2,1/1.6);$('zw').onclick=()=>fit(tutta(),mode=='atl'?10:90,170,1);
 $('ax').onclick=home;
-function tocca(x,y){id(cx);const X=wx(x),Y=wy(y);scelto=cx.isPointInPath(terra,X,Y,'evenodd')&&paesi.findLast(p=>cx.isPointInPath(p.via,X,Y,'evenodd'))||null;$('an').textContent=scelto?N(scelto.n):T('Qui niente','Nothing here');$('ac').textContent=scelto?scelto.cap?T('Capitale: ','Capital: ')+N(scelto.cap):paesi.some(p=>p.cap)?T('Nessuna capitale fissa','No fixed capital'):'':T('Questa zona non è tra i paesi del gioco.','This area is not one of the game’s countries.');$('aw').style.background=scelto?scelto.col:'#d9e8ee';dirty=Math.max(dirty,1)}
+function tocca(x,y){id(cx);const X=wx(x),Y=wy(y);scelto=cx.isPointInPath(terra,X,Y,'evenodd')&&paesi.findLast(p=>cx.isPointInPath(p.via,X,Y,'evenodd'))||null;$('an').textContent=scelto?N(scelto.n):T('Qui niente','Nothing here');$('ac').textContent=scelto?scelto.cap?T('★ Capitale: ','★ Capital: ')+N(scelto.cap):paesi.some(p=>p.cap)?T('Nessuna capitale fissa','No fixed capital'):'':T('Questa zona non è tra i paesi del gioco.','This area is not one of the game’s countries.');$('aw').style.background=scelto?scelto.col:'#d9e8ee';dirty=Math.max(dirty,1);
+ if(scelto?.cap){const X=sx(scelto.c[0]),Y=sy(scelto.c[1]),b=H-$('at').offsetHeight;if(X<20||X>W-20||Y<20||Y>b-20){V.x=scelto.c[0];V.y=scelto.c[1]+(H-b)/2/V.k;dirty=2}}}
 
 /* ---------- online ---------- */
 const ERR={gia_giocata:['Hai già giocato la sfida di oggi. Torna domani!','You already played today’s challenge. Come back tomorrow!'],nick_non_valido:['Da 3 a 16 caratteri: lettere, numeri, spazio, - e _.','3 to 16 characters: letters, numbers, space, - and _.'],nick_vietato:['Questo nickname non si può usare.','You can’t use this nickname.'],nick_occupato:['Questo nickname è già preso.','This nickname is taken.'],email_usata:['Questa email ha già un account: usa “Ho già un account”.','This email already has an account: use “I already have an account”.'],email_sconosciuta:['Nessun account con questa email.','No account with this email.'],email_non_autorizzata:['Il server non può ancora scrivere a questa email.','The server can’t send to this email yet.'],troppe_email:['Troppe email inviate. Riprova tra un’ora.','Too many emails sent. Try again in an hour.'],codice_sbagliato:['Codice sbagliato o scaduto.','Wrong or expired code.'],troppe_partite:['Troppe partite in un’ora. Fai una pausa!','Too many games in an hour. Take a break!'],rete:['Connessione non riuscita. Riprova.','Connection failed. Try again.']};

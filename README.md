@@ -83,7 +83,7 @@ Dettagli e licenze: `mappe/FONTI.md`. Senza un nuovo permesso il gioco deve rest
   `npm run sincronizza`, poi rilancia `functions deploy`. `map.json` nasce dagli SVG in `mappe/`: il rilascio lo carica nel bucket `dati`.
 - Il server sceglie i paesi, riceve i tratti disegnati e ricalcola il punteggio, un turno alla volta.
   Il client non può scrivere nelle tabelle.
-- La sfida del giorno usa la mappa europa-1444 a partire dalla data `SFIDA_DAL` in `www/punti.js`; prima usava la vecchia.
+- La sfida del giorno usa la mappa mondo-1444 a partire dalla data `SFIDA_DAL` in `www/punti.js`; prima usava la vecchia.
 - La sfida del giorno è uguale per tutti, si gioca una volta e cambia a mezzanotte (ora italiana).
 - L'ospite anonimo nasce alla prima partita online. Compare in classifica solo quando sceglie un nickname,
   anche a fine partita: valgono pure le partite già giocate.

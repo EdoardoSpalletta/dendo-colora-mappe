@@ -130,7 +130,7 @@ export function semplifica(p, tol) {
 }
 
 // La sfida del giorno: dal giorno del cambio usa la mappa nuova; quelle di prima restano sulla vecchia
-export const SFIDA_DAL = '2026-12-29', mappaSfida = giorno => String(giorno).slice(0, 10) >= SFIDA_DAL ? 'europa-1444' : '1444';
+export const SFIDA_DAL = '2026-12-28', mappaSfida = giorno => String(giorno).slice(0, 10) >= SFIDA_DAL ? 'mondo-1444' : '1444';
 
 // 5 paesi: 2 facili, 2 medi, 1 difficile
 export function scegli(paesi, tipo, caso = Math.random) {

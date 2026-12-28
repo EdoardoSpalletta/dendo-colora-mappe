@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 
 const mappa = leggiMappa(JSON.parse(readFileSync('www/map.json', 'utf8')));
 const perfetto = i => ({ tratti: mappa.paesi[i].r.map(r => ({ t: 'l', r: 0, p: [...r.p] })), colore: mappa.paesi[i].col });
+const perfettoG = i => { const p = nuove['mondo-1444'].paesi[i]; return { tratti: p.r.slice(0, 390).map(r => ({ t: 'l', r: 0, p: [...r.p] })), colore: p.col }; };
 const err = c => e => { assert.equal(e.message.replace(/^.*?: /, ''), c); return true; };
 
 test('gioco e server usano lo stesso calcolo', () => {
@@ -42,7 +43,7 @@ test('semplifica tiene la forma', () => {
   const q = semplifica(p, .02); assert.ok(q.length < p.length / 3); assert.equal(q[0], 5);
 });
 test('partita completa, sicurezza e classifica', async () => {
-  const { come, db, utente, pg } = await apri(), a = await utente(), b = await utente(), G = (u, c) => gestisci(c, u, db, mappa);
+  const { come, db, utente, pg } = await apri(), a = await utente(), b = await utente(), G = (u, c) => gestisci(c, u, db, { ...mappa, extra: async id => nuove[id] ?? null });
   // nickname
   assert.equal((await come(a, "select imposta_nick('  Dendo   Uno ') n"))[0].n, 'Dendo Uno');
   await assert.rejects(come(b, "select imposta_nick('dendo uno')"), err('nick_occupato'));
@@ -68,12 +69,12 @@ test('partita completa, sicurezza e classifica', async () => {
   assert.equal((await come(b, 'select * from partite')).length, 0); assert.equal((await come(a, 'select * from partite')).length, 1);
   await assert.rejects(come(null, 'select * from profili'), /permission denied/);
   // sfida del giorno: stessi paesi, si riprende, un solo tentativo
-  const ga = await G(a, { azione: 'inizia', tipo: 'G' }), gb = await G(b, { azione: 'inizia', tipo: 'G' });
+  const ga = await G(a, { azione: 'inizia', tipo: 'G', mappe: 1 }), gb = await G(b, { azione: 'inizia', tipo: 'G', mappe: 1 });
   assert.deepEqual(ga.paesi, gb.paesi);
-  await G(a, { azione: 'turno', id: ga.id, n: 0, ...perfetto(ga.paesi[0]) });
-  const ri = await G(a, { azione: 'inizia', tipo: 'G' }); assert.equal(ri.id, ga.id); assert.equal(ri.fatti, 1);
-  for (let n = 1; n < 5; n++) await G(a, { azione: 'turno', id: ga.id, n, ...perfetto(ga.paesi[n]) });
-  await assert.rejects(G(a, { azione: 'inizia', tipo: 'G' }), err('gia_giocata'));
+  await G(a, { azione: 'turno', id: ga.id, n: 0, ...perfettoG(ga.paesi[0]) });
+  const ri = await G(a, { azione: 'inizia', tipo: 'G', mappe: 1 }); assert.equal(ri.id, ga.id); assert.equal(ri.fatti, 1);
+  for (let n = 1; n < 5; n++) await G(a, { azione: 'turno', id: ga.id, n, ...perfettoG(ga.paesi[n]) });
+  await assert.rejects(G(a, { azione: 'inizia', tipo: 'G', mappe: 1 }), err('gia_giocata'));
   assert.equal((await come(a, "select * from classifica('G')"))[0].io, true);
   // paesi di oggi: classifica separata
   const o = await G(a, { azione: 'inizia', tipo: 'OE' }); assert.ok(o.paesi.every(i => mappa.oggi[i].z === 'E'));
@@ -133,8 +134,8 @@ test('mappe aggiunte: partita e classifica proprie', async () => {
 const nuove = Object.fromEntries(['europa-1444', 'mondo-1444'].map(id => [id, leggiMappa(JSON.parse(readFileSync(`www/mappe/${id}.json`, 'utf8')))]));
 test('sfida del giorno: dal cambio usa la mappa nuova, prima la vecchia', async () => {
   const { db, utente } = await apri(), a = await utente(), M = { ...mappa, extra: async id => nuove[id] ?? null };
-  assert.equal(mappaSfida('2026-12-28'), '1444'); assert.equal(mappaSfida(SFIDA_DAL), 'europa-1444');
-  for (const [giorno, id] of [['2026-12-27', '1444'], ['2027-01-15', 'europa-1444']]) {
+  assert.equal(mappaSfida('2026-12-20'), '1444'); assert.equal(mappaSfida(SFIDA_DAL), 'mondo-1444');
+  for (const [giorno, id] of [['2026-12-20', '1444'], ['2027-01-15', 'mondo-1444']]) {
     const D = { ...db, oggi: async () => giorno }, G = c => gestisci(c, a, D, M), m = id === '1444' ? mappa : nuove[id];
     if (id !== '1444') await assert.rejects(G({ azione: 'inizia', tipo: 'G' }), err('versione_vecchia'));
     const p = await G({ azione: 'inizia', tipo: 'G', mappe: 1 }); assert.equal(p.mappa, id);

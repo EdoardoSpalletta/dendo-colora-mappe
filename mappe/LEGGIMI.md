@@ -53,7 +53,7 @@ Sulla forma o sul gruppo di un paese:
 | --- | --- |
 | `data-en` | nome in inglese |
 | `data-capitale`, `data-capitale-en` | capitale, usata dall'aiuto e dall'atlante |
-| `data-difficolta` | 1 facile, 2 media, 3 difficile: ogni partita pesca due 1, due 2 e un 3 |
+| `data-difficolta` | 1 facile, 2 media, 3 difficile, 4 non esce: vedi [SCELTA-DEI-PAESI.md](SCELTA-DEI-PAESI.md) |
 
 Un esempio completo è in `test/mappe/terre-di-prova.svg`.
 
