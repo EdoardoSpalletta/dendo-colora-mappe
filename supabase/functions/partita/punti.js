@@ -108,9 +108,17 @@ export function calcola(land, paese, tratti, colore, aiuto, soloSagoma = false) 
   let a = 0, u = 0, dipinti = 0, area = 0;
   for (let i = 0; i < T.length; i++) if (L[i]) { if (P[i]) dipinti++; if (T[i]) area++; if (T[i] & P[i]) a++; if (T[i] | P[i]) u++; }
   const iou = u ? a / u : 0, col = vicino(colore, paese.col);
+  // Un pezzo lontano (la Guyana per la Francia) vale il 5%: basta coprirne buona parte per averlo tutto
+  let resta = 1;
+  if (paese.lontano) {
+    const [x, y] = paese.lontano.c, G = new Uint8Array(w * h); let t = 0, f = 0;
+    raster(paese.r.filter(r => x > r.b[0] && x < r.b[2] && y > r.b[1] && y < r.b[3]), G, w, h, v);
+    for (let i = 0; i < G.length; i++) if (G[i] & L[i]) { t++; f += P[i]; }
+    resta = t ? Math.min(1, f / t / .6) : 1;
+  }
   // Con i paesi di oggi il colore non conta: la sagoma vale tutti i 1000 punti
-  const ps = Math.round((soloSagoma ? 1000 : 600) * Math.min(1, iou / .92)), pc = soloSagoma ? 0 : Math.round(400 * col * Math.min(1, iou / .2));
-  return { ps, pc, tot: Math.max(0, ps + pc - (aiuto ? 100 : 0)), iou, col, dipinti, area, b };
+  const ps = Math.round((soloSagoma ? 1000 : 600) * Math.min(1, iou / .92) * (.95 + .05 * resta)), pc = soloSagoma ? 0 : Math.round(400 * col * Math.min(1, iou / .2));
+  return { ps, pc, tot: Math.max(0, ps + pc - (aiuto ? 100 : 0)), iou, col, dipinti, area, b, ...(resta < .5 && { manca: paese.lontano }) };
 }
 
 // Alleggerisce un tratto: toglie i punti che non cambiano la forma (Douglas-Peucker)

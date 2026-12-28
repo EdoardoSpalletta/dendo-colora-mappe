@@ -169,7 +169,7 @@ const FR=[[850,'top',[['Capolavoro. Lo appendo in salotto.','A masterpiece. It g
 const inEU=b=>zona=='OE'?b.map((v,i)=>i<2?Math.max(v,EU[i]):Math.min(v,EU[i])):b;
 const frase=t=>FR.find(f=>t>=f[0]);
 $('done').onclick=()=>{const p=paesi[giro[n]],colore=hex(),r=calcola(land,p,strokes,colore,aiuto,sago());if(!r.dipinti){$('ti').textContent=T('Prima dipingi qualcosa sulla terra.','Paint something on land first.');return}
- esiti.push({i:giro[n],tot:r.tot,ps:r.ps,pc:r.pc,mio:colore});{const e=esiti[n];e.f=battuta(p.n,e,r,r.col,aiuto,sago())}
+ esiti.push({i:giro[n],tot:r.tot,ps:r.ps,pc:r.pc,mio:colore});{const e=esiti[n];e.f=battuta(p.n,e,r,r.col,aiuto,sago());if(r.manca)e.f=[e.f[0]+' Manca la '+r.manca.n+': −5%.',e.f[1]+' '+r.manca.en+' is missing: −5%.']}
  if(gara){const g=gara,a=[g.id,n,strokes,colore,aiuto];coda=coda.then(async()=>{if(!g.ok)return;for(let i=0;;i++)try{const s=await online.turno(...a);g.punti=s.punti;return}catch(e){if(e.message!='rete'||i>2){g.ok=false;return}await new Promise(k=>setTimeout(k,1500))}})}
  mode='res';risultato(r.b)};
 function risultato(b){const p=paesi[giro[n]],e=esiti[n],f=frase(e.tot);mostra('res');$('rd').innerHTML=dendo(e.mio,f[1]);$('rn').textContent=N(p.n);$('pts').textContent=e.tot;$('say').textContent=T(...e.f)+(aiuto?T(' (Aiuto: −100)',' (Hint: −100)'):'');

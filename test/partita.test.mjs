@@ -162,3 +162,9 @@ test('montagne: colorarle non cambia il punteggio e nessun paese ci finisce dent
   assert.ok(sopra.length); const a = calcola(m.land, h, t, h.col, false), b = calcola(m.land, h, [...t, ...sopra], h.col, false), c = calcola(m.coste, h, [...t, ...sopra], h.col, false);
   assert.ok(Math.abs(a.iou - b.iou) < .01, a.iou + ' ' + b.iou); assert.ok(c.iou < b.iou);
 });
+test('Francia di oggi: senza la Guyana si arriva a 950', () => {
+  const f = mappa.oggi.find(p => p.n === 'Francia'), [x, y] = f.lontano.c, t = R => R.map(r => ({ t: 'l', r: 0, p: [...r.p] })), c = R => calcola(mappa.land, f, t(R), '#ff0000', false, true), G = r => x > r.b[0] && x < r.b[2] && y > r.b[1] && y < r.b[3];
+  assert.equal(f.r.filter(G).length, 1); assert.equal(c(f.r).tot, 1000); const s = c(f.r.filter(r => !G(r))); assert.equal(s.tot, 950); assert.equal(s.manca.n, 'Guyana francese');
+  // una pennellata alla buona sulla Guyana basta
+  assert.equal(calcola(mappa.land, f, [...t(f.r.filter(r => !G(r))), { t: 'b', r: 1.4, p: [x, y] }], '#ff0000', false, true).tot, 1000);
+});

@@ -53,6 +53,7 @@ Sulla forma o sul gruppo di un paese:
 | --- | --- |
 | `data-en` | nome in inglese |
 | `data-capitale`, `data-capitale-en` | capitale, usata dall'aiuto e dall'atlante |
+| `data-lontano` | `nome\|nome inglese\|x,y`: un pezzo staccato che vale il 5% dei punti; `x,y` è un punto al suo interno. Per esempio la Guyana per la Francia |
 | `data-difficolta` | 1 facile, 2 media, 3 difficile, 4 non esce: vedi [SCELTA-DEI-PAESI.md](SCELTA-DEI-PAESI.md) |
 
 Un esempio completo è in `test/mappe/terre-di-prova.svg`.

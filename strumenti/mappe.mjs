@@ -149,7 +149,8 @@ export function leggiSvg(testo, id) {
     const F = forme[i], R = gia ? F : sistema(F, 25), v = p.voce;
     if (!R.length) throw new Error(`${id}.svg: "${p.nome}" è troppo piccolo per essere disegnato`);
     const c = at(v, 'centro')?.split(',').map(Number) ?? centro(R).map(x => +(x / U).toFixed(2));
-    return { F, o: { n: p.nome, en: at(v, 'en'), cap: at(v, 'capitale'), cen: at(v, 'capitale-en'), c, col: p.col, d: +(at(v, 'difficolta') ?? 1), z: at(v, 'zona') ?? 'M', p: R.map(codifica).filter(e => e.length >= 6) } };
+    const lon = at(v, 'lontano')?.split('|'), lontano = lon && { n: lon[0], en: lon[1], c: lon[2].split(',').map(Number) };
+    return { F, o: { n: p.nome, lontano, en: at(v, 'en'), cap: at(v, 'capitale'), cen: at(v, 'capitale-en'), c, col: p.col, d: +(at(v, 'difficolta') ?? 1), z: at(v, 'zona') ?? 'M', p: R.map(codifica).filter(e => e.length >= 6) } };
   });
   let T = terra.flatMap(t => t.R), M = gia ? vette.flatMap(t => t.R) : [];
   // Montagne: dove c'è un paese vince il paese
