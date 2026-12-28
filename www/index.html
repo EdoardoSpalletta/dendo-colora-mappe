@@ -44,7 +44,7 @@ img{image-rendering:pixelated;display:block;width:100%}
 .extra #mE{display:none}.extra #mM{grid-column:1/-1}#mpl{display:grid;gap:10px}#mpl [aria-pressed=true]{background:var(--sun)}
 #eo3{max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 10px}
 .era{display:inline-grid;grid-auto-flow:column;grid-auto-columns:auto;margin-top:10px;border:3px solid var(--ink)}.era button{min-height:46px;min-width:84px;font-size:24px;border:0;background:#24485a;color:#fff}.era [aria-pressed=true]{background:var(--sun);color:var(--ink)}
-#ver,#cred{grid-column:1/-1;font-size:15px;color:#bcdbe6}.menu #cred{font:clamp(8.5px,2.75vw,12px)/1.2 system-ui,sans-serif;min-height:26px;padding:0;border:0;background:none;box-shadow:none;white-space:nowrap;text-decoration:underline;text-underline-offset:2px}#msg:empty{display:none}#msg a{color:var(--sun);font-weight:700;display:inline-block;padding:10px}
+#ver,#cred{grid-column:1/-1;font-size:15px;color:#bcdbe6}.menu #ver{text-decoration:underline;text-underline-offset:3px;min-height:30px;padding:0;border:0;background:none;box-shadow:none;font-weight:400}.menu #cred{font:clamp(8.5px,2.75vw,12px)/1.2 system-ui,sans-serif;min-height:26px;padding:0;border:0;background:none;box-shadow:none;white-space:nowrap;text-decoration:underline;text-underline-offset:2px}#msg:empty{display:none}#msg a{color:var(--sun);font-weight:700;display:inline-block;padding:10px}
 .oggi .sc,.oggi #swb{display:none}.oggi .two{grid-template-columns:1fr}
 #eo3{font-size:20px!important}#oro{min-width:60px!important;display:grid;place-items:center;padding:0;border-inline:3px solid var(--ink)!important;background:#fff!important}#oro svg{width:34px;height:34px;display:block}#oro g{transform-origin:8.5px 8.5px;transition:transform .7s cubic-bezier(.3,.9,.4,1)}.or{transform:rotate(-60deg)}.mi{transform:rotate(60deg)}.anni .or{transform:rotate(660deg)}.anni .mi{transform:rotate(1140deg)}@media(prefers-reduced-motion:reduce){#oro g{transition:none}}
 .pila{display:inline-grid;justify-items:center}#home p.pila,#home h1.pila{display:grid}.pila>span{grid-area:1/1}.via{visibility:hidden}.menu .pila>span,.menu small{white-space:nowrap}.menu small{overflow:hidden;text-overflow:ellipsis}.menu small.pila{display:grid;justify-content:center}.menu button{padding-inline:6px}@media(max-width:350px){.menu small{font-size:15px}}.menu button:disabled{opacity:.45;cursor:default}
@@ -60,7 +60,7 @@ img{image-rendering:pixelated;display:block;width:100%}
   <button class="alt" id="atl"><span id="atn">Atlante</span><small id="atd">Colori e confini</small></button>
   <button id="lng"><span class="fl"><i data-l="it"><svg viewBox="0 0 24 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M0 0h24v16H0z"/><path fill="#1f8f4a" d="M0 0h8v16H0z"/><path fill="#d02f36" d="M16 0h8v16h-8z"/></svg></i><i data-l="en"><svg viewBox="0 0 24 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="#23408e" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.4" d="M0 0l24 16M24 0L0 16"/><path stroke="#d02f36" stroke-width="1.3" d="M0 0l24 16M24 0L0 16"/><path fill="#fff" d="M9 0h6v16H9zM0 5h24v6H0z"/><path fill="#d02f36" d="M10 0h4v16h-4zM0 6h24v4H0z"/></svg></i></span><small id="lnn">Italiano</small></button>
   <p id="msg" role="status">Caricamento della mappa…</p>
-  <p id="ver"></p><button id="cred"></button>
+  <button id="ver"></button><button id="cred"></button>
  </div>
 </section>
 

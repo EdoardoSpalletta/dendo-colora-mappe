@@ -55,7 +55,7 @@ $('lng').onclick=()=>{lang=T('en','it');store.set('lang',lang);lingua()};
 const tz=z=>extra()?'X:'+era:z=='G'?z:era=='oggi'?'O'+z:'X:'+EPOCA[z],modo=()=>zona=='X:'+EPOCA.E?'E':zona[0]=='X'?'M':zona.at(-1);
 function usaMappa(e){era=e;paesi=tutti[e];[land,terra]=terre[e]||terre[1444];scelto=null}
 function cambiaEra(e){usaMappa(e=='1444'?EPOCA.E:e);store.set('era',e);lingua();paintDendo();homeView()}
-function preparaMappa(e,m,l){for(const p of l){p.via=via(p.r);if(p.en)EN[p.n]??=p.en;if(p.cen)EN[p.cap]??=p.cen}tutti[e]=l;terre[e]=[m.land,terre[e]?.[1]||via(m.land)]}
+function preparaMappa(e,m,l){for(const p of l){p.via=via(p.r);if(p.en)EN[p.n]??=p.en;if(p.cen)EN[p.cap]??=p.cen}tutti[e]=l;terre[e]=[m.land,terre[e]?.[1]||via(m.coste)];if(m.monti.length)terre[e].monti=via(m.monti)}
 // Le mappe si scaricano solo quando servono
 async function prendi(e){if(tutti[e])return;const r=await fetch('mappe/'+e+'.json');if(!r.ok)throw 0;const m=leggiMappa(JSON.parse(await r.text()));preparaMappa(e,m,m.paesi)}
 const NOMAP=()=>T('La mappa non si è caricata.','The map did not load.');
@@ -105,13 +105,21 @@ function sabbia(c){const[a,b,l]=SABBIA[+inv],t=document.createElement('canvas'),
  for(const[X,Y,w]of[[6,20,24],[36,50,22]]){x.strokeStyle=l;x.beginPath();x.moveTo(X,Y+2.6);x.quadraticCurveTo(X+w/2,Y-7.4,X+w,Y+2.6);x.stroke();x.strokeStyle=b;x.beginPath();x.moveTo(X,Y);x.quadraticCurveTo(X+w/2,Y-10,X+w,Y);x.stroke()}
  x.fillStyle=b;for(const[X,Y]of[[44,10],[50,16],[41,21],[8,40],[15,46],[20,37],[30,60]])x.fillRect(X,Y,2.4,2.4);
  dune=c.createPattern(t,'repeat');dune.k=inv+'|'+D}
+// Montagne da cartone animato: si vedono sempre, anche mentre si dipinge. Il colore non ci si ferma sopra e non contano nei punti
+const MONTE=[['#b3a798','#8d8073','#ffffff','#5d5249'],['#5b5148','#3f3831','#a99f94','#c9bfae']];let rocce=null;
+function roccia(c){const[a,b,l]=MONTE[+inv],t=document.createElement('canvas'),n=t.width=t.height=Math.round(28*D),x=t.getContext('2d');x.scale(n/28,n/28);x.fillStyle=a;x.fillRect(0,0,28,28);
+ // due cime innevate, a scalini come il resto del gioco; il disegno si ripete senza giunture
+ for(const[X,Y]of[[7,2],[21,16]])for(let i=0;i<5;i++){x.fillStyle=i<2?l:b;x.fillRect(X-1-i*1.4,Y+i*2,1+i*1.4,2.05);x.fillStyle=i<1?l:MONTE[+inv][3];x.globalAlpha=i<1?1:.75;x.fillRect(X,Y+i*2,1+i*1.4,2.05);x.globalAlpha=1}
+ rocce=c.createPattern(t,'repeat');rocce.k=inv+'|'+D}
 // Colora una maschera, la ritaglia sulla terra e la stende su c
 function tinta(c,m,col,dx=0){clear(tx,TC);tx.drawImage(m,dx*D,dx*D);tx.globalCompositeOperation='source-in';tx.fillStyle=col;tx.fillRect(0,0,TC.width,TC.height);tx.globalCompositeOperation='destination-in';tx.drawImage(LC,0,0);id(c);c.drawImage(TC,0,0)}
 function contorno(c,p,col,l){world(c);c.lineJoin='round';c.strokeStyle=col;c.lineWidth=l/V.k;c.stroke(p.via)}
 function base(){clampV();
- clear(lx,LC);world(lx);lx.fillStyle='#000';lx.fill(terra,'evenodd');
+ clear(lx,LC);world(lx);lx.fillStyle='#000';lx.fill(terra,'evenodd');const vette=terre[era]?.monti;if(vette){lx.globalCompositeOperation='destination-out';lx.fill(vette,'evenodd');lx.globalCompositeOperation='source-over'}
  id(bx);bx.fillStyle=SEA;bx.fillRect(0,0,BC.width,BC.height);world(bx);bx.lineJoin='round';bx.strokeStyle=FOAM;bx.globalAlpha=.55;bx.lineWidth=7/V.k;bx.stroke(terra);bx.globalAlpha=1;
  bx.translate(0,3/V.k);bx.fillStyle=DEEP;bx.fill(terra,'evenodd');world(bx);bx.fillStyle=LAND;bx.fill(terra,'evenodd');bx.strokeStyle=DEEP;bx.lineWidth=1/V.k;bx.stroke(terra);
+ if(vette){if(rocce?.k!=inv+'|'+D)roccia(bx);rocce.setTransform(new DOMMatrix([1,0,0,1,Math.round(W/2*D-V.x*V.k*D),Math.round(H/2*D-V.y*V.k*D)]));id(bx);bx.save();world(bx);bx.clip(vette,'evenodd');id(bx);bx.fillStyle=rocce;bx.fillRect(0,0,BC.width,BC.height);bx.restore();
+  world(bx);bx.strokeStyle=MONTE[+inv][3];bx.lineWidth=cl(V.k/9,.5,1.4)/V.k;bx.stroke(vette)}
  clear(px,PC);if(mode=='play'||mode=='res'){world(px);for(const s of strokes)stroke(px,s);if(live&&live.t!='l')stroke(px,live)}
  if(mode=='home'||mode=='atl'||mode=='end'){clear(qx,AC);world(qx);const l=mode=='end'?giro.map(i=>paesi[i]):paesi;
   if(info()?.sabbia&&mode!='end'){if(dune?.k!=inv+'|'+D)sabbia(qx);dune.setTransform(new DOMMatrix([1,0,0,1,Math.round(W/2*D-V.x*V.k*D),Math.round(H/2*D-V.y*V.k*D)]));id(qx);qx.save();world(qx);qx.clip(africa());id(qx);qx.fillStyle=dune;qx.fillRect(0,0,AC.width,AC.height);qx.restore();world(qx)}
@@ -136,7 +144,7 @@ const best=z=>+store.get('best'+z)||0;
 const MONDO=[-180,-112,180,64],EU=[-11,-72,44,-34];
 function homeView(){if(info()){const b=tutta();V={k:Math.max(1.12*W/(b[2]-b[0]),H*.55/(b[3]-b[1])),x:(b[0]+b[2])/2,y:(b[1]+b[3])/2};dirty=2;return}V={k:Math.max(W/58,H/78),x:14,y:-50};dirty=2}
 
-function home(){if(antico()&&tutti[EPOCA.E])usaMappa(EPOCA.E);mode='home';strokes=[];live=null;mostra('home');lingua();homeView();novitaSito()}
+function home(){if(antico()&&tutti[EPOCA.E])usaMappa(EPOCA.E);mode='home';strokes=[];live=null;mostra('home');lingua();homeView();novita();novitaSito()}
 // Partita online se la rete risponde, altrimenti in locale. Il nickname si può scegliere anche alla fine
 // prova = sfida del giorno rigiocata: stessi paesi, ma niente viene registrato
 let gara=null,coda=Promise.resolve(),avvio=false,prova=false;
@@ -179,7 +187,7 @@ document.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>prendi(EPOCA[b.d
 function atlante(){mode='atl';$('atz').hidden=!antico();document.querySelectorAll('[data-at]').forEach(b=>{b.setAttribute('aria-pressed',EPOCA[b.dataset.at]==era);b.textContent=b.dataset.at=='E'?T('Europa','Europe'):T('Mondo','World')});scelto=null;$('an').textContent=T('Tocca un paese','Tap a country');$('ac').textContent=T('Trascina per spostarti, pizzica o usa la rotella per lo zoom.','Drag to move, pinch or scroll to zoom.');$('aw').style.background='#d9e8ee';mostra('at');cv.style.cursor='pointer';fit(tutta(),10,$('at').offsetHeight,1)}
 $('zi').onclick=()=>zoom(W/2,H/2,1.6);$('zo').onclick=()=>zoom(W/2,H/2,1/1.6);$('zw').onclick=()=>fit(tutta(),mode=='atl'?10:90,170,1);
 $('ax').onclick=home;
-function tocca(x,y){id(cx);const X=wx(x),Y=wy(y);scelto=cx.isPointInPath(terra,X,Y,'evenodd')&&paesi.findLast(p=>cx.isPointInPath(p.via,X,Y,'evenodd'))||null;$('an').textContent=scelto?N(scelto.n):T('Qui niente','Nothing here');$('ac').textContent=scelto?scelto.cap?T('★ Capitale: ','★ Capital: ')+N(scelto.cap)+' · '+(scelto.d>3?T('non esce nelle partite','not used in games'):GRADO(scelto.d)):paesi.some(p=>p.cap)?T('Nessuna capitale fissa','No fixed capital'):'':T('Questa zona non è tra i paesi del gioco.','This area is not one of the game’s countries.');$('aw').style.background=scelto?scelto.col:'#d9e8ee';dirty=Math.max(dirty,1);
+function tocca(x,y){id(cx);const X=wx(x),Y=wy(y);scelto=cx.isPointInPath(terra,X,Y,'evenodd')&&paesi.findLast(p=>cx.isPointInPath(p.via,X,Y,'evenodd'))||null;const mo=!scelto&&terre[era].monti&&cx.isPointInPath(terre[era].monti,X,Y,'evenodd');$('an').textContent=scelto?N(scelto.n):mo?T('Montagne','Mountains'):T('Qui niente','Nothing here');$('ac').textContent=scelto?scelto.cap?T('★ Capitale: ','★ Capital: ')+N(scelto.cap)+' · '+(scelto.d>3?T('non esce nelle partite','not used in games'):GRADO(scelto.d)):paesi.some(p=>p.cap)?T('Nessuna capitale fissa','No fixed capital'):'':mo?T('Invalicabili: non sono di nessuno e non contano nei punti.','Impassable: nobody owns them and they don’t affect your score.'):T('Questa zona non è tra i paesi del gioco.','This area is not one of the game’s countries.');$('aw').style.background=scelto?scelto.col:'#d9e8ee';dirty=Math.max(dirty,1);
  if(scelto?.cap){const X=sx(scelto.c[0]),Y=sy(scelto.c[1]),b=H-$('at').offsetHeight;if(X<20||X>W-20||Y<20||Y>b-20){V.x=scelto.c[0];V.y=scelto.c[1]+(H-b)/2/V.k;dirty=2}}}
 
 /* ---------- online ---------- */
@@ -251,26 +259,30 @@ async function start(s){size();await carica().catch(()=>{});paintDendo();showCol
   const e0=s?.era||store.get('era');usaMappa(e0=='oggi'?e0:EPOCA.E);if(aggiunte().some(x=>x.id==e0))await apriMappa(e0).catch(()=>{});if(s?.giro?.length&&s.era)await prendi(s.era).catch(()=>{});
   paintDendo();$('ver').textContent='v'+VERSIONE+(BUILD?'.'+BUILD:'')+' · '+T('mappa ','map ')+sigla(testo+EPOCA.E+tutti[EPOCA.E].map(p=>p.n+p.col+p.r.map(q=>q.p.length)).join());$('msg').textContent=''}
  catch{$('msg').textContent=T('La mappa non si è caricata. Ricarica la pagina.','The map did not load. Reload the page.');return}
+ await globalThis.Aggiorna?.pronto().catch(()=>{});
  if(s?.giro?.length&&['play','res'].includes(s.mode)&&tutti[s.era]&&s.giro.every(i=>tutti[s.era][i])){({zona,giro,n,esiti,strokes,hsv,aiuto,era}=s);usaMappa(era);lingua();mode=s.mode;if(mode=='play'){schermo();$('hint').disabled=aiuto;fit(inquadra(),90,200,1);paintDendo()}else risultato()}
- else home();novitaSito();globalThis.Aggiorna?.pronto().catch(()=>{});novita();if(online.attivo){online.avvia().then(lingua).catch(()=>{})}}
-// Nell'app Android: cerca novità all'apertura e quando si torna al gioco dopo un'ora
+ else home();if(online.attivo){online.avvia().then(lingua).catch(()=>{})}}
+// Nell'app Android: cerca novità all'apertura, tornando al gioco e tornando al menu (al massimo una volta al minuto).
+// a mano = toccando il numero di versione: cerca subito e dice sempre com'è andata
 let cercato=0;
-async function novita(){const A=globalThis.Aggiorna;if(!A?.nativo()||!online.attivo||Date.now()-cercato<36e5)return;cercato=Date.now();
- try{const v=await A.cerca(online.appUrl,BUILD);if(!v)return;
+const dici=t=>{if(mode=='home')$('msg').textContent=t},ULTIMA=()=>T('Hai già l’ultima versione.','You already have the latest version.'),NOAGG=()=>T('Aggiornamento non riuscito. Controlla la rete e riprova.','Update failed. Check your connection and try again.');let scarico=false;
+async function novita(mano){const A=globalThis.Aggiorna;if(!A?.nativo()||!online.attivo||scarico||!mano&&Date.now()-cercato<6e4)return;cercato=Date.now();scarico=true;if(mano)dici(T('Cerco novità…','Checking for updates…'));
+ try{const v=await A.cerca(online.appUrl,BUILD);if(!v){if(mano)dici(ULTIMA());return}
   if(v.tipo=='apk'){const a=document.createElement('a');a.href=v.url;a.target='_blank';a.textContent=T('Nuova app disponibile: scaricala','New app available: download it');$('msg').replaceChildren(a);return}
   if(mode=='home')$('msg').textContent=T('Scarico la versione ','Downloading version ')+v.versione+'…';
   await v.installa(()=>mode=='home'&&!avvio&&!$('home').hidden);if(mode=='home')$('msg').textContent=''}
- catch{cercato=0;if(mode=='home')$('msg').textContent=''}}
+ catch(e){console.warn(e);cercato=0;dici(mano?NOAGG():'')}finally{scarico=false}}
 // Sul sito (anche dalla schermata Home dell'iPhone): se GitHub ha pubblicato una build nuova, riscarica i file e ricarica dal menu
 let guardato=0;
-async function novitaSito(){if(!BUILD||globalThis.Aggiorna?.nativo()||mode!='home'||Date.now()-guardato<3e5)return;guardato=Date.now();
+async function novitaSito(mano){if(!BUILD||globalThis.Aggiorna?.nativo()||mode!='home'||!mano&&Date.now()-guardato<6e4)return;guardato=Date.now();if(mano)dici(T('Cerco novità…','Checking for updates…'));
  try{const r=await fetch('versione.js?t='+Date.now(),{cache:'no-store'}),b=r.ok&&(await r.text()).match(/BUILD = '(\d+)'/)?.[1];
-  if(!(+b>+BUILD)||sessionStorage.getItem('dendo.sito')==b)return;
+  if(mano&&!b)throw 0;if(!(+b>+BUILD)||!mano&&sessionStorage.getItem('dendo.sito')==b){if(mano)dici(ULTIMA());return}
   const f=[location.href.split('#')[0],...performance.getEntriesByType('resource').map(e=>e.name).filter(u=>u.startsWith(location.origin)&&/\.(js|json|css|woff2|png)$/.test(u))];
   const ok=await Promise.all([...new Set(f)].map(u=>fetch(u,{cache:'reload'}).then(r=>r.ok)));
-  if(!ok.every(Boolean)||mode!='home'||avvio||$('home').hidden){guardato=0;return}
+  if(!ok.every(Boolean)||mode!='home'||avvio||$('home').hidden){guardato=0;if(mano)dici(NOAGG());return}
   sessionStorage.setItem('dendo.sito',b);location.reload()}
- catch{guardato=0}}
+ catch{guardato=0;if(mano)dici(NOAGG())}}
+$('ver').onclick=()=>{novita(true);novitaSito(true)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&terra){novita();novitaSito()}});
 requestAnimationFrame(draw);
 // Nella versione su Claude un aggiornamento ricarica la pagina: la partita in corso riprende

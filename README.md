@@ -50,6 +50,9 @@ A partita in corso la applica alla riapertura. Se la nuova versione non parte, t
 Se cambia `android/` o un plugin, aumenta `NATIVA` in `www/versione.js`: l'app mostrerà il link al nuovo APK.
 Dopo una modifica a `strumenti/aggiorna.js` lancia `npm run aggiorna`.
 
+L'app cerca novità quando si apre, quando ci si torna e quando si torna al menu, al massimo una volta al minuto.
+Toccando il numero di versione nel menu si cerca subito, e si legge com'è andata.
+
 ### Aggiornamenti del sito
 
 Al menu il sito controlla `versione.js`: se la build è più nuova riscarica i file e ricarica la pagina. Mai a partita in corso.

@@ -152,3 +152,12 @@ test('difficoltà: 1-2-2 in Europa, 2-2-1 nel mondo e nella sfida', () => {
   const G = (l, t) => { for (let i = 0; i < 300; i++) { const q = scegli(l, t); assert.equal(new Set(q).size, 5); assert.equal(q.map(j => l[j].d).join(''), /E$|europa/.test(t) ? '12233' : '11223'); if (t === 'OE') assert.ok(q.every(j => l[j].z === 'E')); } };
   G(nuove['europa-1444'].paesi, 'X:europa-1444'); G(nuove['mondo-1444'].paesi, 'X:mondo-1444'); G(nuove['mondo-1444'].paesi, 'G'); G(mappa.oggi, 'OE'); G(mappa.oggi, 'OM');
 });
+test('montagne: colorarle non cambia il punteggio e nessun paese ci finisce dentro', () => {
+  for (const id in nuove) {
+    const m = nuove[id]; assert.ok(m.monti.length > 3);
+    for (const p of m.paesi) { const r = calcola(m.land, p, p.r.map(r => ({ t: 'l', r: 0, p: [...r.p] })), p.col, false); assert.ok(r.tot > 950, `${id} ${p.n} ${r.tot}`); }
+  }
+  const m = nuove['europa-1444'], h = m.paesi.find(p => p.n === 'Ungheria'), t = h.r.map(r => ({ t: 'l', r: 0, p: [...r.p] })), sopra = m.monti.filter(r => r.b[0] > h.b[0] && r.b[2] < h.b[2] + 6 && r.b[1] > h.b[1] - 3 && r.b[3] < h.b[3] + 3).map(r => ({ t: 'l', r: 0, p: [...r.p] }));
+  assert.ok(sopra.length); const a = calcola(m.land, h, t, h.col, false), b = calcola(m.land, h, [...t, ...sopra], h.col, false), c = calcola(m.coste, h, [...t, ...sopra], h.col, false);
+  assert.ok(Math.abs(a.iou - b.iou) < .01, a.iou + ' ' + b.iou); assert.ok(c.iou < b.iou);
+});

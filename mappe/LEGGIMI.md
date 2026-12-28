@@ -65,5 +65,6 @@ Hanno `data-unita="50"`: le coordinate sono già quelle del gioco e vengono copi
 - Se sposti una costa, modifica anche la forma `terra`: contano solo i punti dipinti sulla terra.
 - Se allarghi un paese, restringi il vicino: qui le sovrapposizioni non si tolgono da sole.
 - In Inkscape non cambiare dimensioni della pagina o `viewBox`.
+- Un tracciato chiamato `monti` è una zona invalicabile: si vede sempre come montagna, non si colora e non conta nei punti.
 - `data-centro` è la posizione della capitale, `data-zona` vale `E` (Europa) o `M` (Mondo).
 - `www/map.json` e `www/mappe/` sono generati: non modificarli a mano.

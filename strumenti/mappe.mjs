@@ -7,7 +7,7 @@ import { DOMParser } from '@xmldom/xmldom';
 import svgpath from 'svgpath';
 import Clipper from 'clipper-lib';
 
-const U = 50, RISERVATI = /^(mare|sea|sfondo|background)$/i, TERRA = /^(terra|land)$/i;
+const U = 50, RISERVATI = /^(mare|sea|sfondo|background)$/i, TERRA = /^(terra|land)$/i, MONTI = /^(monti|montagne|mountains)$/i;
 // Nomi messi dai programmi di disegno, non dall'autore
 const AUTO = /^(path|rect|polygon|polyline|circle|ellipse|g|svg|use|layer|livello|tracciato|gruppo|group|shape|forma)[ _-]*[\d_-]*$/i;
 const FORME = ['path', 'polygon', 'polyline', 'rect', 'circle', 'ellipse'], num = (e, k) => parseFloat(e.getAttribute(k)) || 0;
@@ -97,7 +97,7 @@ export function leggiSvg(testo, id) {
   const guai = [], doc = new DOMParser({ onError: (l, m) => { if (l !== 'warning') throw new Error(`${id}.svg non è un SVG valido: ${m}`); } }).parseFromString(testo, 'image/svg+xml');
   const svg = doc.documentElement, css = stili(doc), at = (e, k) => e.getAttribute('data-' + k) || undefined;
   const gia = svg.getAttribute('data-unita') === String(U); // mappe del gioco: coordinate già pronte, si copiano esatte
-  const paesi = new Map(), terra = [];
+  const paesi = new Map(), terra = [], vette = [];
   const visita = (e, saltato) => {
     if (e.nodeType !== 1 || saltato || ['defs', 'clipPath', 'mask', 'symbol', 'pattern', 'marker', 'text', 'metadata'].includes(e.nodeName)) return;
     if (proprieta(e, 'display', css) === 'none') return;
@@ -111,6 +111,7 @@ export function leggiSvg(testo, id) {
     const R = anelli(e); if (!R.length) return;
     const regola = eredita(e, 'fill-rule', css) === 'evenodd' ? 'evenodd' : 'nonzero';
     if (nome && TERRA.test(nome)) { terra.push({ R, regola }); return; }
+    if (nome && MONTI.test(nome)) { vette.push({ R, regola }); return; }
     const c = eredita(e, 'fill', css);
     if (c === 'none' || c === 'transparent') return;
     if (!nome) { guai.push(`una forma (${e.getAttribute('id') || e.nodeName}) non ha un nome`); return; }
@@ -128,7 +129,7 @@ export function leggiSvg(testo, id) {
   let porta = r => r; // da coordinate del file a cinquantesimi
   if (!gia) {
     let a = 1e99, b = 1e99, c = -1e99, d = -1e99;
-    for (const { R } of [...terra, ...[...paesi.values()].flatMap(p => p.pezzi)]) for (const r of R) for (const [x, y] of r) { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }
+    for (const { R } of [...terra, ...vette, ...[...paesi.values()].flatMap(p => p.pezzi)]) for (const r of R) for (const [x, y] of r) { a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }
     const k = Math.min(340 / (c - a), 160 / (d - b)) * U; porta = r => r.map(([x, y]) => [(x - (a + c) / 2) * k, (y - (b + d) / 2) * k]);
   }
   const forma = pezzi => {
@@ -144,12 +145,15 @@ export function leggiSvg(testo, id) {
     const c = at(v, 'centro')?.split(',').map(Number) ?? centro(R).map(x => +(x / U).toFixed(2));
     return { F, o: { n: p.nome, en: at(v, 'en'), cap: at(v, 'capitale'), cen: at(v, 'capitale-en'), c, col: p.col, d: +(at(v, 'difficolta') ?? 1), z: at(v, 'zona') ?? 'M', p: R.map(codifica).filter(e => e.length >= 6) } };
   });
-  let T = terra.flatMap(t => t.R);
+  let T = terra.flatMap(t => t.R), M = gia ? vette.flatMap(t => t.R) : [];
+  // Montagne: dove c'è un paese vince il paese
+  if (!gia && vette.length) M = sistema(meno(forma(vette), unione(forme.flat(), 1)), 25);
   if (!gia) { // terra = quella disegnata più tutti i paesi, chiudendo le fessure lungo i confini
-    const tutto = [...(terra.length ? forma(terra) : []), ...voci.flatMap(v => v.F)];
+    const tutto = [...(terra.length ? forma(terra) : []), ...(vette.length ? forma(vette) : []), ...voci.flatMap(v => v.F)];
     T = sistema(sposta(sposta(unione(tutto, 1), 4), -4), 25);
   }
-  return { info, land: T.map(codifica).filter(e => e.length >= 6), paesi: voci.map(v => v.o) };
+  const codici = R => R.map(codifica).filter(e => e.length >= 6);
+  return { info, monti: codici(M), land: T.map(codifica).filter(e => e.length >= 6), paesi: voci.map(v => v.o) };
 }
 
 // Le partite salvate ricordano la posizione dei paesi: rinominare e aggiungere in fondo si può, spostare o togliere no
@@ -179,8 +183,8 @@ export function converti(dir = 'mappe', www = 'www', dico = console.log) {
   writeFileSync(www + '/map.json', righe([...base.land.map(l => ({ land: [l] })), ...base.paesi, ...oggi.paesi.map(p => ({ o: 1, ...p }))]));
   dico(`map.json: 1444 (${base.paesi.length} paesi), oggi (${oggi.paesi.length})`);
   if (!existsSync(www + '/mappe')) mkdirSync(www + '/mappe');
-  for (const [id, { info, land, paesi }] of Object.entries(m)) if (id !== '1444' && id !== 'oggi') {
-    writeFileSync(`${www}/mappe/${id}.json`, righe([{ mappa: info }, ...land.map(l => ({ land: [l] })), ...paesi])); elenco.push(info); dico(`mappe/${id}.json: ${info.nome} (${paesi.length} paesi)`);
+  for (const [id, { info, monti, land, paesi }] of Object.entries(m)) if (id !== '1444' && id !== 'oggi') {
+    writeFileSync(`${www}/mappe/${id}.json`, righe([{ mappa: info, ...(monti.length && { monti }) }, ...land.map(l => ({ land: [l] })), ...paesi])); elenco.push(info); dico(`mappe/${id}.json: ${info.nome} (${paesi.length} paesi)`);
   }
   writeFileSync(www + '/mappe/elenco.json', righe(elenco).replace('[\n\n]', '[]'));
 }
