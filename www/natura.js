@@ -422,7 +422,7 @@ export function decora(cx, decori, sx, sy, k, W, H, D) {
   for (const [n, X, Y, r] of decori) {
     if (!SPRITE[n]) continue;
     const s = sprite(n), g = Math.min(k < 2.2 ? 1 : k < 7 ? 2 : 3, Math.floor(r * k * 2 / Math.max(s.w, s.h) / 1.05)); if (g < 1) continue;
-    const w = s.w * g, h = s.h * g, x = sx(X) - w / 2, y = sy(Y) - h / 2, m = 12;
+    const w = s.w * g, h = s.h * g, x = sx(X) - w / 2, y = sy(Y) - h / 2, m = 34;
     if (messi.some(q => x < q[0] + q[2] + m && x + w + m > q[0] && y < q[1] + q[3] + m && y + h + m > q[1])) continue;
     messi.push([x, y, w, h]); if (x > W || y > H || x + w < 0 || y + h < 0) continue;
     cx.drawImage(s.c, Math.round(x * D), Math.round(y * D), Math.round(w * D), Math.round(h * D));
