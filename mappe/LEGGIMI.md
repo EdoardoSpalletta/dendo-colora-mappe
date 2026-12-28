@@ -64,7 +64,7 @@ Hanno `data-unita="50"`: le coordinate sono già quelle del gioco e vengono copi
 - Se sposti una costa, modifica anche la forma `terra`: contano solo i punti dipinti sulla terra.
 - Se allarghi un paese, restringi il vicino: qui le sovrapposizioni non si tolgono da sole.
 - In Inkscape non cambiare dimensioni della pagina o `viewBox`.
-- Un tracciato chiamato `monti` è una zona invalicabile: si vede sempre come montagna, non si colora e non conta nei punti.
+- Un tracciato chiamato `monti` è una zona invalicabile: si vede come montagna nel menu e nell'atlante, e non conta nei punti.
 - `natura-<clima>` colora le terre vuote nel menu e nell'atlante, mai in partita. Climi: `deserto`, `outback`, `savana`, `prateria`, `foresta`, `giungla`, `taiga`, `neve`.
 - `decoro-<sprite>-<numero>` è un cerchio (`circle`): lo sprite sta al centro e compare quando il cerchio è abbastanza grande sullo schermo. Gli sprite sono in `www/natura.js`.
 - `data-centro` è la posizione della capitale, `data-zona` vale `E` (Europa) o `M` (Mondo).

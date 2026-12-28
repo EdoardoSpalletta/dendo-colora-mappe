@@ -98,7 +98,7 @@ function tavola(){[SEA,FOAM,DEEP,LAND,LSH,MISS]=TAV[+inv];$('inv').setAttribute(
 $('gira').onclick=()=>{gira=!gira;store.set('gira',+gira);ribalta()};ribalta();
 $('inv').onclick=()=>{inv=!inv;store.set('inv',+inv);tavola()};
 const id=c=>{c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over'};
-// Montagne da cartone animato: si vedono sempre, anche mentre si dipinge. Il colore non ci si ferma sopra e non contano nei punti
+// Montagne da cartone animato, nel menu e nell'atlante. In partita non si vedono, ma restano fuori dal punteggio
 const MONTE=[['#b3a798','#8d8073','#ffffff','#5d5249'],['#5b5148','#3f3831','#a99f94','#c9bfae']];let rocce=null;
 function roccia(c){const[a,b,l]=MONTE[+inv],t=document.createElement('canvas'),n=t.width=t.height=Math.round(28*D),x=t.getContext('2d');x.scale(n/28,n/28);x.fillStyle=a;x.fillRect(0,0,28,28);
  // due cime innevate, a scalini come il resto del gioco; il disegno si ripete senza giunture
@@ -108,11 +108,11 @@ function roccia(c){const[a,b,l]=MONTE[+inv],t=document.createElement('canvas'),n
 function tinta(c,m,col,dx=0){clear(tx,TC);tx.drawImage(m,dx*D,dx*D);tx.globalCompositeOperation='source-in';tx.fillStyle=col;tx.fillRect(0,0,TC.width,TC.height);tx.globalCompositeOperation='destination-in';tx.drawImage(LC,0,0);id(c);c.drawImage(TC,0,0)}
 function contorno(c,p,col,l){world(c);c.lineJoin='round';c.strokeStyle=col;c.lineWidth=l/V.k;c.stroke(p.via)}
 function base(){clampV();
- clear(lx,LC);world(lx);lx.fillStyle='#000';lx.fill(terra,'evenodd');const vette=terre[era]?.monti;if(vette){lx.globalCompositeOperation='destination-out';lx.fill(vette,'evenodd');lx.globalCompositeOperation='source-over'}
- id(bx);bx.fillStyle=SEA;bx.fillRect(0,0,BC.width,BC.height);const bello=mode=='atl'||mode=='home',sposta=t=>{t.setTransform(new DOMMatrix([1,0,0,1,Math.round(W/2*D-V.x*V.k*D),Math.round(H/2*D-V.y*V.k*D)]));return t};if(bello){bx.fillStyle=sposta(trama(bx,'mare',inv,D));bx.fillRect(0,0,BC.width,BC.height)}world(bx);bx.lineJoin='round';bx.strokeStyle=FOAM;bx.globalAlpha=.55;bx.lineWidth=7/V.k;bx.stroke(terra);bx.globalAlpha=1;
+ clear(lx,LC);world(lx);lx.fillStyle='#000';lx.fill(terra,'evenodd');const bello=mode=='atl'||mode=='home',vette=terre[era]?.monti;if(vette&&mode=='res'){lx.globalCompositeOperation='destination-out';lx.fill(vette,'evenodd');lx.globalCompositeOperation='source-over'}
+ id(bx);bx.fillStyle=SEA;bx.fillRect(0,0,BC.width,BC.height);const sposta=t=>{t.setTransform(new DOMMatrix([1,0,0,1,Math.round(W/2*D-V.x*V.k*D),Math.round(H/2*D-V.y*V.k*D)]));return t};bx.fillStyle=sposta(trama(bx,'mare',inv,D));bx.fillRect(0,0,BC.width,BC.height);world(bx);bx.lineJoin='round';bx.strokeStyle=FOAM;bx.globalAlpha=.55;bx.lineWidth=7/V.k;bx.stroke(terra);bx.globalAlpha=1;
  bx.translate(0,3/V.k);bx.fillStyle=DEEP;bx.fill(terra,'evenodd');world(bx);bx.fillStyle=LAND;bx.fill(terra,'evenodd');bx.strokeStyle=DEEP;bx.lineWidth=1/V.k;bx.stroke(terra);
  if(bello&&terre[era].natura){bx.save();world(bx);bx.clip(terra,'evenodd');for(const[z,v]of terre[era].natura){bx.save();world(bx);bx.clip(v,'evenodd');id(bx);bx.fillStyle=sposta(trama(bx,z,inv,D));bx.fillRect(0,0,BC.width,BC.height);bx.restore()}bx.restore()}
- if(vette){if(rocce?.k!=inv+'|'+D)roccia(bx);rocce.setTransform(new DOMMatrix([1,0,0,1,Math.round(W/2*D-V.x*V.k*D),Math.round(H/2*D-V.y*V.k*D)]));id(bx);bx.save();world(bx);bx.clip(vette,'evenodd');id(bx);bx.fillStyle=rocce;bx.fillRect(0,0,BC.width,BC.height);bx.restore();
+ if(bello&&vette){if(rocce?.k!=inv+'|'+D)roccia(bx);rocce.setTransform(new DOMMatrix([1,0,0,1,Math.round(W/2*D-V.x*V.k*D),Math.round(H/2*D-V.y*V.k*D)]));id(bx);bx.save();world(bx);bx.clip(vette,'evenodd');id(bx);bx.fillStyle=rocce;bx.fillRect(0,0,BC.width,BC.height);bx.restore();
   world(bx);bx.strokeStyle=MONTE[+inv][3];bx.lineWidth=cl(V.k/9,.5,1.4)/V.k;bx.stroke(vette)}
  clear(px,PC);if(mode=='play'||mode=='res'){world(px);for(const s of strokes)stroke(px,s);if(live&&live.t!='l')stroke(px,live)}
  if(mode=='home'||mode=='atl'||mode=='end'){clear(qx,AC);world(qx);const l=mode=='end'?giro.map(i=>paesi[i]):paesi;
@@ -161,18 +161,20 @@ document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.data
 $('undo').onclick=()=>{strokes.pop();dirty=2};
 $('hint').onclick=()=>{const p=paesi[giro[n]];aiuto=true;$('hint').disabled=true;$('ti').textContent=p.cap?T('Il punto rosso è ','The red dot is ')+N(p.cap):T('Il punto rosso è dentro il paese.','The red dot is inside the country.');const m=60;if(sx(p.c[0])<m||sx(p.c[0])>W-m||sy(p.c[1])<120||sy(p.c[1])>H-180){V.x=p.c[0];V.y=p.c[1]}dirty=2};
 const FR=[[850,'top',[['Capolavoro. Lo appendo in salotto.','A masterpiece. It goes on my wall.'],['I cartografi mi odieranno.','Mapmakers are going to hate me.']]],[650,'top',[['Bel lavoro, si riconosce subito!','Nice work, you can tell what it is!'],['Quasi da museo.','Almost museum quality.']]],[420,'ok',[['Dai, da lontano ci somiglia.','From far away, it looks right.'],['Il pennello aveva idee sue.','The brush had its own ideas.']]],[180,'bad',[['Diciamo che è arte moderna.','Let’s call it modern art.'],['Ho sporcato i vicini, temo.','I got some on the neighbours.']]],[0,'bad',[['Ma siamo sul continente giusto?','Is this even the right continent?'],['Tela bianca, idee poche.','Blank canvas, few ideas.']]]];
+// Giocando l'Europa di oggi si inquadra l'Europa: la Francia arriva fino in Guyana
+const inEU=b=>zona=='OE'?b.map((v,i)=>i<2?Math.max(v,EU[i]):Math.min(v,EU[i])):b;
 const frase=t=>FR.find(f=>t>=f[0]);
 $('done').onclick=()=>{const p=paesi[giro[n]],colore=hex(),r=calcola(land,p,strokes,colore,aiuto,sago());if(!r.dipinti){$('ti').textContent=T('Prima dipingi qualcosa sulla terra.','Paint something on land first.');return}
  esiti.push({i:giro[n],tot:r.tot,ps:r.ps,pc:r.pc,mio:colore});{const e=esiti[n];e.f=battuta(p.n,e,r,r.col,aiuto,sago())}
  if(gara){const g=gara,a=[g.id,n,strokes,colore,aiuto];coda=coda.then(async()=>{if(!g.ok)return;for(let i=0;;i++)try{const s=await online.turno(...a);g.punti=s.punti;return}catch(e){if(e.message!='rete'||i>2){g.ok=false;return}await new Promise(k=>setTimeout(k,1500))}})}
  mode='res';risultato(r.b)};
 function risultato(b){const p=paesi[giro[n]],e=esiti[n],f=frase(e.tot);mostra('res');$('rd').innerHTML=dendo(e.mio,f[1]);$('rn').textContent=N(p.n);$('pts').textContent=e.tot;$('say').textContent=T(...e.f)+(aiuto?T(' (Aiuto: −100)',' (Hint: −100)'):'');
- const mx=sago()?1000:600;$('s1').textContent=e.ps+'/'+mx;$('b1').style.width=e.ps/mx*100+'%';$('s2').textContent=e.pc+'/400';$('b2').style.width=e.pc/4+'%';$('w1').style.background=e.mio;$('w2').style.background=p.col;$('next').textContent=n<4?T('Prossimo paese','Next country'):T('Vedi il totale','See the total');fit(b||p.b,20,$('res').offsetHeight,1.2)}
+ const mx=sago()?1000:600;$('s1').textContent=e.ps+'/'+mx;$('b1').style.width=e.ps/mx*100+'%';$('s2').textContent=e.pc+'/400';$('b2').style.width=e.pc/4+'%';$('w1').style.background=e.mio;$('w2').style.background=p.col;$('next').textContent=n<4?T('Prossimo paese','Next country'):T('Vedi il totale','See the total');fit(inEU(b||p.b),20,$('res').offsetHeight,1.2)}
 $('next').onclick=()=>{if(n<4){n++;turno()}else fine()};
 function fine(){mode='end';registra();const t=esiti.reduce((s,e)=>s+e.tot,0),old=best(zona);if(t>old&&!prova)store.set('best'+zona,t);mostra('end');
  $('et').textContent=t>=4200?T('Cartografo di corte','Court cartographer'):t>=3200?T('Mastro pittore','Master painter'):t>=2000?T('Apprendista di bottega','Workshop apprentice'):T('Imbianchino','House painter');$('ep').textContent=t;$('er').textContent=T(...finale(t))+' '+(t>old&&!prova?T('Nuovo record!','New record!'):'Record: '+old);$('ed').innerHTML=dendo('#e53d24',frase(t/5)[1]);
  $('lst').innerHTML=esiti.map(e=>`<div><i style="background:${e.mio}"></i><span>${N(paesi[e.i].n)}</span><b>${e.tot}</b></div>`).join('');
- const b=giro.map(i=>paesi[i].b);fit([0,1,2,3].map(k=>Math[k<2?'min':'max'](...b.map(q=>q[k]))),10,$('end').offsetHeight,1.15)}
+ const b=giro.map(i=>inEU(paesi[i].b));fit([0,1,2,3].map(k=>Math[k<2?'min':'max'](...b.map(q=>q[k]))),10,$('end').offsetHeight,1.15)}
 $('ea').onclick=()=>inizia(modo());$('eh').onclick=home;$('mE').onclick=()=>inizia('E');$('mM').onclick=()=>inizia('M');
 let qt=0;$('quit').onclick=()=>{if(!strokes.length&&!esiti.length||Date.now()-qt<3000)return home();qt=Date.now();$('ti').textContent=T('Tocca ancora la X per abbandonare.','Tap the X again to quit.')};
 let scelto=null;$('atl').onclick=()=>{if(land.length)atlante()};
