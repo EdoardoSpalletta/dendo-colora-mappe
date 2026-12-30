@@ -169,3 +169,7 @@ test('Francia di oggi: senza la Guyana si arriva a 950', () => {
   // una pennellata alla buona sulla Guyana basta
   assert.equal(calcola(mappa.land, f, [...t(f.r.filter(r => !G(r))), { t: 'b', r: 1.4, p: [x, y] }], '#ff0000', false, true).tot, 1000);
 });
+test('Capodanno: festa dal 30 dicembre al 6 gennaio, con l\'anno già nuovo', async () => {
+  const { inFesta, annoCorrente } = await import('../www/festa.js'), D = (a, m, g, h = 12) => new Date(a, m - 1, g, h);
+  for (const [d, f, a] of [[D(2026, 12, 29), false, 2026], [D(2026, 12, 30, 0), true, 2027], [D(2027, 1, 6, 23), true, 2027], [D(2027, 1, 7, 0), false, 2027], [D(2027, 6, 6), false, 2027]]) { assert.equal(inFesta(d), f, String(d)); assert.equal(annoCorrente(d), a); }
+});
