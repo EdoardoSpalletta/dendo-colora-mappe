@@ -117,6 +117,8 @@ img{image-rendering:pixelated;display:block;width:100%}
 #lst div{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid #0f2b3822}
 #lst i{width:22px;height:22px;border:1px solid #0f2b3833}
 #lst b{font-variant-numeric:tabular-nums}
+/* Senza nickname, a fine partita si può solo salvare o saltare */
+#end.scelta #ec,#end.scelta>.row:last-child{display:none}#sk{grid-column:1/-1;background:#d9e8ee}
 </style>
 <section class="sheet" id="pick" hidden>
  <h2>Di che colore è?</h2>
@@ -133,7 +135,7 @@ img{image-rendering:pixelated;display:block;width:100%}
 </section>
 <section class="sheet" id="end" hidden>
  <div class="row"><div id="ed" style="width:104px;flex:none"></div><div><h2 id="et"></h2><div><span id="ep" style="font:700 46px/1 'Jersey 15',monospace;color:var(--red)"></span> <span id="su">su 5000</span></div><p id="er"></p><p id="eo" role="status"></p></div></div>
- <form id="fs" hidden><label for="ns"></label><input type="text" id="ns" maxlength="16" placeholder="Nickname" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="go"></button></form>
+ <form id="fs" hidden><label for="ns"></label><input type="text" id="ns" maxlength="16" placeholder="Nickname" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="go"></button><button type="button" id="sk"></button></form>
  <div id="lst"></div>
  <button class="alt" id="ec" hidden style="background:var(--sun)"></button>
  <div class="row"><button id="eh" style="flex:1;background:#d9e8ee">Menu</button><button class="go" id="ea" style="flex:1">Rigioca</button></div>
